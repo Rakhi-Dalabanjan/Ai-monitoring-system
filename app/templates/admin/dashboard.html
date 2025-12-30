@@ -1,0 +1,799 @@
+{% extends 'base.html' %} {% block title %}Admin Dashboard{% endblock %} {%
+block content %}
+<div
+  class="max-w-7xl mx-auto"
+  x-data="{ 
+  activeView: 'overview'
+}"
+>
+  <!-- Dashboard Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div class="flex items-center gap-4">
+      <div
+        class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg"
+      >
+        <i class="fas fa-tachometer-alt text-white text-2xl"></i>
+      </div>
+      <div>
+        <h1 class="text-4xl font-bold text-gray-900 dark:text-white">
+          Admin Dashboard
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1">
+          Monitor and manage your land surveillance system
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="flex items-center gap-3">
+      <button
+        @click="activeView = 'overview'"
+        class="px-4 py-2 rounded-lg transition-all duration-300"
+        :class="activeView === 'overview' ? 'bg-blue-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'"
+      >
+        <i class="fas fa-chart-pie mr-2"></i>
+        Overview
+      </button>
+      <button
+        @click="activeView = 'streams'"
+        class="px-4 py-2 rounded-lg transition-all duration-300"
+        :class="activeView === 'streams' ? 'bg-blue-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'"
+      >
+        <i class="fas fa-video mr-2"></i>
+        Live Streams
+      </button>
+    </div>
+  </div>
+
+  <!-- Overview Section -->
+  <div
+    x-show="activeView === 'overview'"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 transform scale-95"
+    x-transition:enter-end="opacity-100 transform scale-100"
+  >
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <!-- Total Cameras -->
+      <div class="dashboard-card p-6 relative overflow-hidden">
+        <div
+          class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-red-500/20 to-pink-500/20 rounded-full -mr-10 -mt-10"
+        ></div>
+        <div class="relative">
+          <div class="flex items-center justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-500 rounded-xl flex items-center justify-center"
+            >
+              <i class="fas fa-video text-white text-xl"></i>
+            </div>
+            <span
+              class="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full"
+              >Active</span
+            >
+          </div>
+          <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+            {{ total_cameras }}
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400 text-sm">Total Cameras</p>
+          <div class="mt-3 flex items-center text-sm">
+            <i class="fas fa-arrow-up text-green-500 mr-1"></i>
+            <span class="text-green-600 dark:text-green-400"
+              >All systems online</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Sections -->
+      <div class="dashboard-card p-6 relative overflow-hidden">
+        <div
+          class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-yellow-500/20 to-orange-500/20 rounded-full -mr-10 -mt-10"
+        ></div>
+        <div class="relative">
+          <div class="flex items-center justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center"
+            >
+              <i class="fas fa-layer-group text-white text-xl"></i>
+            </div>
+            <span
+              class="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full"
+              >Configured</span
+            >
+          </div>
+          <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+            {{ total_sections }}
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400 text-sm">
+            Monitoring Sections
+          </p>
+          <div class="mt-3 flex items-center text-sm">
+            <i class="fas fa-check-circle text-blue-500 mr-1"></i>
+            <span class="text-blue-600 dark:text-blue-400">Well organized</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Users -->
+      <div class="dashboard-card p-6 relative overflow-hidden">
+        <div
+          class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-full -mr-10 -mt-10"
+        ></div>
+        <div class="relative">
+          <div class="flex items-center justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl flex items-center justify-center"
+            >
+              <i class="fas fa-users text-white text-xl"></i>
+            </div>
+            <span
+              class="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full"
+              >Registered</span
+            >
+          </div>
+          <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+            {{ total_users }}
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400 text-sm">System Users</p>
+          <div class="mt-3 flex items-center text-sm">
+            <i class="fas fa-shield-alt text-green-500 mr-1"></i>
+            <span class="text-green-600 dark:text-green-400"
+              >Access controlled</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- System Status -->
+      <div class="dashboard-card p-6 relative overflow-hidden">
+        <div
+          class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-full -mr-10 -mt-10"
+        ></div>
+        <div class="relative">
+          <div class="flex items-center justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center"
+            >
+              <i class="fas fa-server text-white text-xl"></i>
+            </div>
+            <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+          </div>
+          <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+            100%
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400 text-sm">System Health</p>
+          <div class="mt-3 flex items-center text-sm">
+            <i class="fas fa-heartbeat text-green-500 mr-1"></i>
+            <span class="text-green-600 dark:text-green-400"
+              >All systems optimal</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <!-- Manage Cameras -->
+      <div
+        class="dashboard-card p-8 text-center hover:scale-105 transition-transform duration-300"
+      >
+        <div
+          class="w-16 h-16 bg-gradient-to-br from-red-500 to-pink-500 rounded-xl flex items-center justify-center mx-auto mb-6"
+        >
+          <i class="fas fa-video text-white text-2xl"></i>
+        </div>
+        <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">
+          Manage Cameras
+        </h2>
+        <p class="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
+          Add, configure, and monitor camera feeds with professional controls.
+        </p>
+        <div class="space-y-3">
+          <a
+            href="{{ url_for('dashboard.view_cameras') }}"
+            class="btn-primary w-full"
+          >
+            <i class="fas fa-camera"></i>
+            View All Cameras
+          </a>
+          <a
+            href="{{ url_for('dashboard.add_camera') }}"
+            class="btn-secondary w-full"
+          >
+            <i class="fas fa-plus"></i>
+            Add New Camera
+          </a>
+        </div>
+      </div>
+
+      <!-- Manage Sections -->
+      <div
+        class="dashboard-card p-8 text-center hover:scale-105 transition-transform duration-300"
+      >
+        <div
+          class="w-16 h-16 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center mx-auto mb-6"
+        >
+          <i class="fas fa-layer-group text-white text-2xl"></i>
+        </div>
+        <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">
+          Monitor Sections
+        </h2>
+        <p class="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
+          Organize monitoring zones and assign camera coverage areas.
+        </p>
+        <div class="space-y-3">
+          <a
+            href="{{ url_for('dashboard.view_sections') }}"
+            class="btn-primary w-full"
+          >
+            <i class="fas fa-layer-group"></i>
+            View All Sections
+          </a>
+          <a
+            href="{{ url_for('dashboard.add_section') }}"
+            class="btn-secondary w-full"
+          >
+            <i class="fas fa-plus"></i>
+            Create New Section
+          </a>
+        </div>
+      </div>
+
+      <!-- User Management -->
+      <div
+        class="dashboard-card p-8 text-center hover:scale-105 transition-transform duration-300"
+      >
+        <div
+          class="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-xl flex items-center justify-center mx-auto mb-6"
+        >
+          <i class="fas fa-users text-white text-2xl"></i>
+        </div>
+        <h2 class="text-xl font-bold mb-4 text-gray-900 dark:text-white">
+          User Management
+        </h2>
+        <p class="text-gray-600 dark:text-gray-400 mb-6 leading-relaxed">
+          Control access levels and assign monitoring permissions.
+        </p>
+        <div class="space-y-3">
+          <a
+            href="{{ url_for('dashboard.view_users') }}"
+            class="btn-primary w-full"
+          >
+            <i class="fas fa-users-cog"></i>
+            Manage Users
+          </a>
+          <a
+            href="{{ url_for('dashboard.view_assignments') }}"
+            class="btn-secondary w-full"
+          >
+            <i class="fas fa-user-tag"></i>
+            View Assignments
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Streams Section -->
+  <div
+    x-show="activeView === 'streams'"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 transform scale-95"
+    x-transition:enter-end="opacity-100 transform scale-100"
+  >
+    <!-- Stream Dashboard -->
+    <div class="dashboard-card p-6 mb-8">
+      <div class="flex items-center justify-between mb-6">
+        <h3
+          class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+        >
+          <i class="fas fa-video text-blue-500"></i>
+          <span class="title-text"
+            >All Live Streams ({% set total_cameras = 0 %}{% for section in
+            sections %}{% set total_cameras = total_cameras +
+            section.cameras|length %}{% endfor %}{{ total_cameras }}
+            cameras)</span
+          >
+        </h3>
+
+        <!-- User Filter with Search -->
+        <div class="flex items-center gap-4">
+          <label
+            for="dashboardUserSearch"
+            class="text-sm font-medium text-gray-900 dark:text-white"
+            >Filter by User:</label
+          >
+          <div class="relative">
+            <!-- Search Input -->
+            <input
+              type="text"
+              id="dashboardUserSearch"
+              placeholder="Search users..."
+              class="px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm w-64"
+              autocomplete="off"
+            />
+            <i
+              class="fas fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"
+            ></i>
+
+            <!-- Dropdown -->
+            <div
+              id="dashboardUserDropdown"
+              class="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg z-10 hidden max-h-60 overflow-y-auto"
+            >
+              <div
+                class="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer text-sm border-b border-gray-200 dark:border-gray-600"
+                data-user-id="all"
+                data-username="All Users"
+              >
+                <i class="fas fa-users text-blue-500 mr-2"></i>
+                All Users
+              </div>
+              {% for user in users %}
+              <div
+                class="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer text-sm text-gray-900 dark:text-white"
+                data-user-id="{{ user.id }}"
+                data-username="{{ user.username }}"
+              >
+                <i class="fas fa-user text-green-500 mr-2"></i>
+                {{ user.username }}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2 videos per row grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% set all_cameras = [] %} {% for section in sections %} {% for cam in
+        section.cameras %} {% set _ = all_cameras.append(cam) %} {% endfor %} {%
+        endfor %} {% for camera in unassigned_cameras %} {% set _ =
+        all_cameras.append(camera) %} {% endfor %} {% for cam in all_cameras %}
+        {% set camera_user_ids = [] %} {% for cam_section in cam.sections %} {%
+        for user in cam_section.users %} {% if user.id not in camera_user_ids %}
+        {% set _ = camera_user_ids.append(user.id) %} {% endif %} {% endfor %}
+        {% endfor %}
+        <div
+          class="camera-card bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 relative"
+          id="stream-container-{{ cam.id }}"
+          data-users="{{ camera_user_ids|join(',') }}"
+        >
+          <h4
+            class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2"
+          >
+            <i class="fas fa-camera text-green-500 text-xs"></i>
+            {{ cam.name }}
+            <span
+              class="ml-auto text-xs bg-green-100 text-green-800 px-2 py-1 rounded"
+              >LIVE</span
+            >
+          </h4>
+
+          <!-- Video Stream Container -->
+          <div
+            class="relative bg-gray-900 rounded-xl overflow-hidden aspect-video group"
+          >
+            <!-- Loading Spinner Overlay -->
+            <div
+              id="loading-overlay-{{ cam.id }}"
+              class="absolute inset-0 flex items-center justify-center bg-black/40 z-20"
+            >
+              <svg
+                class="animate-spin h-8 w-8 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                ></path>
+              </svg>
+            </div>
+            <img
+              src="{{ url_for('stream.video_feed', camera_id=cam.id) }}"
+              class="w-full h-full object-cover"
+              alt="Live Stream - {{ cam.name }}"
+              id="stream-img-{{ cam.id }}"
+              onload="hideDashboardLoadingOverlay({{ cam.id }})"
+              onerror="this.src='{{ url_for('static', filename='images/stream_error.png') }}'; hideDashboardLoadingOverlay({{ cam.id }})"
+            />
+            <!-- Fullscreen Button Overlay -->
+            <button
+              class="absolute top-2 right-2 bg-black/60 hover:bg-black/80 text-white rounded-full p-2 z-30 focus:outline-none"
+              onclick="toggleFullscreen('stream-container-{{ cam.id }}')"
+              title="Fullscreen"
+              style="transition: background 0.2s"
+            >
+              <i class="fas fa-expand"></i>
+            </button>
+            <!-- Stream Info Overlay -->
+            <div
+              class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded"
+            >
+              {{ cam.name }} - {{ cam.stream_type|upper }}
+            </div>
+            >
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleFullscreen(elementId) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+
+    if (!document.fullscreenElement) {
+      // Enter fullscreen
+      element
+        .requestFullscreen()
+        .then(() => {
+          // Add fullscreen styles
+          element.style.position = "fixed";
+          element.style.top = "0";
+          element.style.left = "0";
+          element.style.width = "100vw";
+          element.style.height = "100vh";
+          element.style.zIndex = "9999";
+          element.style.borderRadius = "0";
+
+          // Change icon to compress
+          const icon = element.querySelector(".fa-expand");
+          if (icon) {
+            icon.classList.remove("fa-expand");
+            icon.classList.add("fa-compress");
+          }
+        })
+        .catch((err) => {
+          console.log("Error attempting to enable fullscreen:", err.message);
+        });
+    } else {
+      // Exit fullscreen
+      document.exitFullscreen().then(() => {
+        // Reset styles
+        element.style.position = "";
+        element.style.top = "";
+        element.style.left = "";
+        element.style.width = "";
+        element.style.height = "";
+        element.style.zIndex = "";
+        element.style.borderRadius = "";
+
+        // Change icon back to expand
+        const icon = element.querySelector(".fa-compress");
+        if (icon) {
+          icon.classList.remove("fa-compress");
+          icon.classList.add("fa-expand");
+        }
+      });
+    }
+  }
+
+  // Listen for fullscreen changes
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement) {
+      // Reset all stream containers when exiting fullscreen
+      const containers = document.querySelectorAll('[id^="stream-container-"]');
+      containers.forEach((container) => {
+        container.style.position = "";
+        container.style.top = "";
+        container.style.left = "";
+        container.style.width = "";
+        container.style.height = "";
+        container.style.zIndex = "";
+        container.style.borderRadius = "";
+
+        // Reset icon
+        const icon = container.querySelector(".fa-compress");
+        if (icon) {
+          icon.classList.remove("fa-compress");
+          icon.classList.add("fa-expand");
+        }
+      });
+    }
+  });
+
+  // Retry stream function
+  function retryStream(cameraId, cameraName) {
+    const img = document.getElementById("stream-img-" + cameraId);
+    const fallback = document.getElementById("fallback-" + cameraId);
+
+    if (img) {
+      // Show loading state
+      if (fallback) {
+        fallback.innerHTML = `
+          <div class="text-center text-gray-400">
+            <img src="{{ url_for('static', filename='images/stream_error.png') }}" 
+                 alt="Status Check" 
+                 class="w-12 h-12 mx-auto mb-2 opacity-50">
+            <p>Reconnecting...</p>
+          </div>
+        `;
+      }
+
+      // Try to reload the stream
+      const streamUrl = "/stream/" + cameraId;
+      img.src = streamUrl + "?t=" + new Date().getTime();
+
+      // Set a timeout to show error again if it fails
+      setTimeout(() => {
+        if (img.complete && img.naturalWidth === 0) {
+          img.src = "/stream_error/" + encodeURIComponent(cameraName);
+        }
+      }, 5000);
+    }
+  }
+
+  // Hide loading overlay when stream loads successfully
+  function hideDashboardLoadingOverlay(cameraId) {
+    const loadingOverlay = document.getElementById(
+      "loading-overlay-" + cameraId
+    );
+    if (loadingOverlay) {
+      loadingOverlay.style.display = "none";
+    }
+    // Optionally log or handle further
+  }
+
+  // Fullscreen toggle for stream containers with icon swap
+  function toggleFullscreen(elementId) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    const icon = element.querySelector(".fa-expand, .fa-compress");
+    if (!document.fullscreenElement) {
+      element.requestFullscreen().then(() => {
+        element.style.position = "fixed";
+        element.style.top = "0";
+        element.style.left = "0";
+        element.style.width = "100vw";
+        element.style.height = "100vh";
+        element.style.zIndex = "9999";
+        element.style.borderRadius = "0";
+        if (icon) {
+          icon.classList.remove("fa-expand");
+          icon.classList.add("fa-compress");
+        }
+      });
+    } else {
+      document.exitFullscreen().then(() => {
+        // Styles and icon will be reset in fullscreenchange event
+      });
+    }
+  }
+
+  // Listen for fullscreen changes to reset styles and icon
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement) {
+      // Reset all stream containers when exiting fullscreen
+      const containers = document.querySelectorAll('[id^="stream-container-"]');
+      containers.forEach((container) => {
+        container.style.position = "";
+        container.style.top = "";
+        container.style.left = "";
+        container.style.width = "";
+        container.style.height = "";
+        container.style.zIndex = "";
+        container.style.borderRadius = "";
+        // Reset icon
+        const icon = container.querySelector(".fa-compress");
+        if (icon) {
+          icon.classList.remove("fa-compress");
+          icon.classList.add("fa-expand");
+        }
+      });
+    }
+  });
+
+  // Handle dashboard stream errors with blue theme
+  function handleDashboardStreamError(imgElement, cameraName, cameraId) {
+    console.log(
+      `Dashboard stream error for camera ${cameraName} (ID: ${cameraId})`
+    );
+
+    // Hide loading overlay and image, show error overlay
+    const loadingOverlay = document.getElementById(
+      "loading-overlay-" + cameraId
+    );
+    if (loadingOverlay) {
+      loadingOverlay.classList.add("hidden");
+    }
+
+    imgElement.style.display = "none";
+    const errorOverlay = document.getElementById("error-overlay-" + cameraId);
+    if (errorOverlay) {
+      errorOverlay.classList.remove("hidden");
+    }
+
+    // Try static error image as fallback
+    imgElement.src = "/static/images/stream_error.png";
+    imgElement.onerror = function () {
+      // If static image also fails, use cctv.png
+      this.src = "/static/images/cctv.png";
+      this.onerror = null;
+    };
+  }
+
+  // Retry dashboard stream connection
+  function retryDashboardStream(cameraId) {
+    const img = document.getElementById("stream-img-" + cameraId);
+    const errorOverlay = document.getElementById("error-overlay-" + cameraId);
+    const loadingOverlay = document.getElementById(
+      "loading-overlay-" + cameraId
+    );
+
+    if (img && errorOverlay && loadingOverlay) {
+      // Hide error overlay and show loading state
+      errorOverlay.classList.add("hidden");
+      loadingOverlay.classList.remove("hidden");
+      img.style.display = "block";
+
+      // Set up retry with timeout monitoring
+      img.src = "/stream/" + cameraId + "?t=" + new Date().getTime();
+
+      // Set up timeout for retry attempt (10 seconds)
+      const retryTimeout = setTimeout(() => {
+        if (!img.complete || img.naturalWidth === 0) {
+          console.log(`Dashboard stream retry timeout for camera ${cameraId}`);
+          handleDashboardStreamError(img, "Camera " + cameraId, cameraId);
+        }
+      }, 10000);
+
+      // Handle successful load
+      img.onload = function () {
+        clearTimeout(retryTimeout);
+        hideDashboardLoadingOverlay(cameraId);
+        console.log(`Dashboard stream retry successful for camera ${cameraId}`);
+      };
+
+      // Handle immediate error
+      img.onerror = function () {
+        clearTimeout(retryTimeout);
+        console.log(`Dashboard stream retry failed for camera ${cameraId}`);
+        handleDashboardStreamError(this, "Camera " + cameraId, cameraId);
+      };
+    }
+  }
+
+  // Refresh stream function for dashboard
+  function refreshDashboardStream(cameraId) {
+    const img = document.getElementById("stream-img-" + cameraId);
+    const loading = document.getElementById("loading-" + cameraId);
+
+    if (img && loading) {
+      loading.classList.remove("hidden");
+      img.src = "/stream/" + cameraId + "?t=" + new Date().getTime();
+
+      setTimeout(() => {
+        loading.classList.add("hidden");
+      }, 2000);
+    }
+  }
+
+  // Initialize camera count on page load
+  document.addEventListener("DOMContentLoaded", function () {
+    updateAdminCameraCount();
+  });
+
+  // Function to update camera count for admin dashboard
+  function updateAdminCameraCount() {
+    const cameraCards = document.querySelectorAll(".camera-card");
+    const titleText = document.querySelector(".title-text");
+    if (titleText) {
+      titleText.textContent = `All Live Streams (${cameraCards.length} cameras)`;
+    }
+    console.log(`Admin dashboard found ${cameraCards.length} cameras`);
+  }
+
+  // Dashboard User Filter functionality
+  const dashboardUserSearch = document.getElementById("dashboardUserSearch");
+  const dashboardUserDropdown = document.getElementById(
+    "dashboardUserDropdown"
+  );
+  let selectedDashboardUserId = "all";
+
+  if (dashboardUserSearch && dashboardUserDropdown) {
+    // Show/hide dropdown
+    dashboardUserSearch.addEventListener("focus", function () {
+      dashboardUserDropdown.classList.remove("hidden");
+      filterDashboardDropdownOptions();
+    });
+
+    // Hide dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+      if (
+        !e.target.closest("#dashboardUserSearch") &&
+        !e.target.closest("#dashboardUserDropdown")
+      ) {
+        dashboardUserDropdown.classList.add("hidden");
+      }
+    });
+
+    // Search filter for dropdown options
+    dashboardUserSearch.addEventListener("input", function () {
+      filterDashboardDropdownOptions();
+    });
+
+    function filterDashboardDropdownOptions() {
+      const searchTerm = dashboardUserSearch.value.toLowerCase();
+      const options = dashboardUserDropdown.querySelectorAll("[data-user-id]");
+
+      options.forEach((option) => {
+        const username = option.dataset.username.toLowerCase();
+        if (username.includes(searchTerm)) {
+          option.style.display = "";
+        } else {
+          option.style.display = "none";
+        }
+      });
+    }
+
+    // Handle option selection
+    dashboardUserDropdown.addEventListener("click", function (e) {
+      const option = e.target.closest("[data-user-id]");
+      if (option) {
+        selectedDashboardUserId = option.dataset.userId;
+        dashboardUserSearch.value = option.dataset.username;
+        dashboardUserDropdown.classList.add("hidden");
+        filterDashboardCameras();
+      }
+    });
+
+    function filterDashboardCameras() {
+      const cameraCards = document.querySelectorAll(".camera-card");
+
+      cameraCards.forEach((card) => {
+        if (selectedDashboardUserId === "all") {
+          // Show all cameras
+          card.style.display = "";
+        } else {
+          // Check if this camera is assigned to the selected user
+          const cameraUserIds = card.dataset.users.split(",");
+          if (cameraUserIds.includes(selectedDashboardUserId)) {
+            card.style.display = "";
+          } else {
+            card.style.display = "none";
+          }
+        }
+      });
+
+      // Update visible count
+      const visibleCameras = document.querySelectorAll(
+        '.camera-card:not([style*="display: none"])'
+      );
+      const titleText = document.querySelector(".title-text");
+      if (titleText) {
+        titleText.textContent = `All Live Streams (${visibleCameras.length} cameras)`;
+      }
+    }
+  }
+
+  // Initialize time display for dashboard streams
+  function updateDashboardStreamTimes() {
+    const timeElements = document.querySelectorAll('[id^="time-"]');
+    const now = new Date().toLocaleTimeString();
+    timeElements.forEach((el) => {
+      el.textContent = now;
+    });
+  }
+
+  // Update time every second
+  setInterval(updateDashboardStreamTimes, 1000);
+  updateDashboardStreamTimes(); // Initial call
+</script>
+
+{% endblock %}

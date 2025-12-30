@@ -1,0 +1,369 @@
+{% extends 'base.html' %} {% block title %}Add User{% endblock %} {% block
+content %}
+<div class="max-w-4xl mx-auto">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div class="flex items-center gap-4">
+      <div
+        class="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center"
+      >
+        <i class="fas fa-user-plus text-white text-xl"></i>
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          Add New User
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1">
+          Create a new user account with appropriate permissions
+        </p>
+      </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <nav
+      class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"
+    >
+      <a
+        href="{{ url_for('dashboard.admin_dashboard') }}"
+        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+      >
+        <i class="fas fa-home"></i>
+        Dashboard
+      </a>
+      <i class="fas fa-chevron-right text-xs"></i>
+      <a
+        href="{{ url_for('dashboard.view_users') }}"
+        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >Users</a
+      >
+      <i class="fas fa-chevron-right text-xs"></i>
+      <span class="text-gray-900 dark:text-white">Add User</span>
+    </nav>
+  </div>
+
+  <!-- Main Form Card -->
+  <div class="dashboard-card p-8">
+    <form
+      method="POST"
+      class="space-y-8"
+      x-data="{ 
+      username: '', 
+      email: '',
+      password: '',
+      isAdmin: 'false',
+      showPassword: false,
+      passwordStrength: 0
+    }"
+    >
+      <!-- Username Input with Floating Label -->
+      <div class="relative">
+        <div class="relative">
+          <input
+            type="text"
+            name="username"
+            id="username"
+            x-model="username"
+            required
+            class="floating-input peer w-full px-4 pt-6 pb-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+            placeholder="Username"
+          />
+          <label
+            for="username"
+            class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+            :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': username }"
+          >
+            <i class="fas fa-user mr-2"></i>
+            Username
+          </label>
+        </div>
+        <div
+          class="flex items-center gap-2 mt-2 text-sm text-gray-500 dark:text-gray-400"
+        >
+          <i class="fas fa-info-circle"></i>
+          <span>Choose a unique username for login identification</span>
+        </div>
+      </div>
+
+      <!-- Email Input with Floating Label -->
+      <div class="relative">
+        <div class="relative">
+          <input
+            type="email"
+            name="email"
+            id="email"
+            x-model="email"
+            required
+            class="floating-input peer w-full px-4 pt-6 pb-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+            placeholder="Email Address"
+          />
+          <label
+            for="email"
+            class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+            :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': email }"
+          >
+            <i class="fas fa-envelope mr-2"></i>
+            Email Address
+          </label>
+        </div>
+        <div
+          class="flex items-center gap-2 mt-2 text-sm text-gray-500 dark:text-gray-400"
+        >
+          <i class="fas fa-info-circle"></i>
+          <span
+            >Email will be used for notifications and password recovery</span
+          >
+        </div>
+      </div>
+
+      <!-- Password Input with Floating Label and Strength Meter -->
+      <div class="relative">
+        <div class="relative">
+          <input
+            :type="showPassword ? 'text' : 'password'"
+            name="password"
+            id="password"
+            x-model="password"
+            @input="passwordStrength = password.length > 8 ? (password.match(/[A-Z]/) && password.match(/[0-9]/) && password.match(/[^A-Za-z0-9]/) ? 3 : 2) : (password.length > 4 ? 1 : 0)"
+            required
+            class="floating-input peer w-full px-4 pt-6 pb-3 pr-12 border-2 border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+            placeholder="Password"
+          />
+          <label
+            for="password"
+            class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+            :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': password }"
+          >
+            <i class="fas fa-lock mr-2"></i>
+            Password
+          </label>
+          <button
+            type="button"
+            @click="showPassword = !showPassword"
+            class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300"
+          >
+            <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+          </button>
+        </div>
+
+        <!-- Password Strength Indicator -->
+        <div x-show="password" class="mt-3">
+          <div class="flex items-center gap-2 mb-2">
+            <span class="text-sm text-gray-600 dark:text-gray-400"
+              >Password Strength:</span
+            >
+            <div class="flex gap-1">
+              <div
+                class="w-8 h-2 rounded-full"
+                :class="passwordStrength >= 1 ? 'bg-red-500' : 'bg-gray-200 dark:bg-gray-700'"
+              ></div>
+              <div
+                class="w-8 h-2 rounded-full"
+                :class="passwordStrength >= 2 ? 'bg-yellow-500' : 'bg-gray-200 dark:bg-gray-700'"
+              ></div>
+              <div
+                class="w-8 h-2 rounded-full"
+                :class="passwordStrength >= 3 ? 'bg-green-500' : 'bg-gray-200 dark:bg-gray-700'"
+              ></div>
+            </div>
+            <span
+              class="text-sm font-medium"
+              :class="{
+              'text-red-600 dark:text-red-400': passwordStrength === 1,
+              'text-yellow-600 dark:text-yellow-400': passwordStrength === 2,
+              'text-green-600 dark:text-green-400': passwordStrength === 3
+            }"
+              x-text="passwordStrength === 1 ? 'Weak' : passwordStrength === 2 ? 'Good' : passwordStrength === 3 ? 'Strong' : ''"
+            ></span>
+          </div>
+          <div class="text-xs text-gray-500 dark:text-gray-400">
+            Use 8+ characters with uppercase, numbers, and special characters
+            for a strong password
+          </div>
+        </div>
+      </div>
+
+      <!-- User Role Selection -->
+      <div class="relative">
+        <h3
+          class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2"
+        >
+          <i class="fas fa-user-shield text-blue-500"></i>
+          User Permissions
+        </h3>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Regular User Option -->
+          <label class="relative cursor-pointer">
+            <input
+              type="radio"
+              name="is_admin"
+              value="false"
+              x-model="isAdmin"
+              class="sr-only"
+            />
+            <div
+              class="p-6 border-2 rounded-xl transition-all duration-300"
+              :class="isAdmin === 'false' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'"
+            >
+              <div class="flex items-center gap-3 mb-3">
+                <div
+                  class="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-user text-white"></i>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-900 dark:text-white">
+                    Regular User
+                  </h4>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Standard access
+                  </p>
+                </div>
+              </div>
+              <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                <li class="flex items-center gap-2">
+                  <i class="fas fa-check text-green-500 text-xs"></i>
+                  View assigned camera streams
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fas fa-check text-green-500 text-xs"></i>
+                  Access personal dashboard
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fas fa-times text-red-500 text-xs"></i>
+                  Cannot manage users or cameras
+                </li>
+              </ul>
+            </div>
+          </label>
+
+          <!-- Admin User Option -->
+          <label class="relative cursor-pointer">
+            <input
+              type="radio"
+              name="is_admin"
+              value="true"
+              x-model="isAdmin"
+              class="sr-only"
+            />
+            <div
+              class="p-6 border-2 rounded-xl transition-all duration-300"
+              :class="isAdmin === 'true' ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20' : 'border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600'"
+            >
+              <div class="flex items-center gap-3 mb-3">
+                <div
+                  class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-user-shield text-white"></i>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-900 dark:text-white">
+                    Administrator
+                  </h4>
+                  <p class="text-sm text-gray-500 dark:text-gray-400">
+                    Full system access
+                  </p>
+                </div>
+              </div>
+              <ul class="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                <li class="flex items-center gap-2">
+                  <i class="fas fa-check text-green-500 text-xs"></i>
+                  Manage all users and permissions
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fas fa-check text-green-500 text-xs"></i>
+                  Configure cameras and sections
+                </li>
+                <li class="flex items-center gap-2">
+                  <i class="fas fa-check text-green-500 text-xs"></i>
+                  Access all system features
+                </li>
+              </ul>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div
+        class="flex items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700"
+      >
+        <button
+          type="submit"
+          class="btn-primary flex-1 sm:flex-none"
+          :disabled="!username || !email || !password || passwordStrength < 1"
+        >
+          <i class="fas fa-user-plus"></i>
+          Create User Account
+        </button>
+
+        <a
+          href="{{ url_for('dashboard.view_users') }}"
+          class="btn-secondary flex-1 sm:flex-none"
+        >
+          <i class="fas fa-arrow-left"></i>
+          Back to Users
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Flash Messages -->
+  {% if get_flashed_messages() %}
+  <div class="mt-6 space-y-3">
+    {% for msg in get_flashed_messages() %}
+    <div
+      class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-6 py-4 rounded-xl flex items-center gap-3 shadow-sm"
+    >
+      <i class="fas fa-check-circle text-green-600 dark:text-green-400"></i>
+      <span class="font-medium">{{ msg }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Security Notice -->
+  <div
+    class="mt-8 dashboard-card p-6 bg-yellow-50 dark:bg-yellow-900/10 border border-yellow-200 dark:border-yellow-800"
+  >
+    <h3
+      class="text-lg font-semibold text-yellow-800 dark:text-yellow-200 mb-3 flex items-center gap-2"
+    >
+      <i class="fas fa-shield-alt text-yellow-600 dark:text-yellow-400"></i>
+      Security Notice
+    </h3>
+    <div class="text-sm text-yellow-700 dark:text-yellow-300 space-y-2">
+      <p>
+        • Admin users have full system access including user management and
+        camera configuration
+      </p>
+      <p>• Regular users can only view streams assigned to their sections</p>
+      <p>• All user activities are logged for security auditing</p>
+      <p>
+        • Users will receive email notifications for password changes and
+        important security events
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Styles for Floating Labels -->
+<style>
+  .floating-input:focus + .floating-label,
+  .floating-input:not(:placeholder-shown) + .floating-label {
+    transform: translateY(-1rem) scale(0.875);
+    color: var(--accent-blue);
+  }
+
+  .floating-label {
+    transition: all 0.3s ease;
+    transform-origin: left top;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+</style>
+{% endblock %}

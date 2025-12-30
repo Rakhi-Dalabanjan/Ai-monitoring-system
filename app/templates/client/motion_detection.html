@@ -1,0 +1,998 @@
+{% extends "base.html" %} {% block title %}Motion Detection System{% endblock %}
+{% block content %}
+<div
+  class="min-h-screen bg-gray-50 dark:bg-gray-900 transition-colors duration-300"
+>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Header Section -->
+    <div
+      class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4"
+    >
+      <div class="flex items-center gap-4">
+        <a
+          href="{{ url_for('dashboard.client_dashboard') }}"
+          class="inline-flex items-center px-4 py-2 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-xl text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 shadow-sm"
+        >
+          <i class="fas fa-arrow-left mr-2"></i>
+          <span class="hidden sm:inline">Back to Dashboard</span>
+          <span class="sm:hidden">Back</span>
+        </a>
+        <div>
+          <h1
+            class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white"
+          >
+            Motion Detection System
+          </h1>
+          <p class="text-gray-600 dark:text-gray-400 mt-1">
+            Real-time motion monitoring and alerts
+          </p>
+        </div>
+      </div>
+
+      <!-- Control Panel -->
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <button
+          id="toggleDetection"
+          onclick="toggleMotionDetection()"
+          class="flex-1 sm:flex-none px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl transition-all duration-200 shadow-sm font-medium"
+        >
+          <i class="fas fa-play mr-2"></i>
+          <span id="detectionStatus">Start Detection</span>
+        </button>
+        <button
+          onclick="clearAllAlerts()"
+          class="flex-1 sm:flex-none px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-all duration-200 shadow-sm"
+        >
+          <i class="fas fa-trash mr-2"></i>
+          <span class="hidden sm:inline">Clear Alerts</span>
+          <span class="sm:hidden">Clear</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Status Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div
+        class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 transition-colors"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+              Detection Status
+            </p>
+            <p
+              id="statusText"
+              class="text-lg font-bold text-red-600 dark:text-red-400 mt-1"
+            >
+              Inactive
+            </p>
+          </div>
+          <div
+            id="statusIconContainer"
+            class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center"
+          >
+            <i
+              id="statusIcon"
+              class="fas fa-pause text-red-600 dark:text-red-400"
+            ></i>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 transition-colors"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+              Active Cameras
+            </p>
+            <p
+              id="activeCameras"
+              class="text-lg font-bold text-gray-900 dark:text-white mt-1"
+            >
+              0
+            </p>
+          </div>
+          <div
+            class="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center"
+          >
+            <i class="fas fa-video text-blue-600 dark:text-blue-400"></i>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 transition-colors"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+              Today's Alerts
+            </p>
+            <p
+              id="todayAlerts"
+              class="text-lg font-bold text-gray-900 dark:text-white mt-1"
+            >
+              0
+            </p>
+          </div>
+          <div
+            class="w-10 h-10 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg flex items-center justify-center"
+          >
+            <i
+              class="fas fa-exclamation-triangle text-yellow-600 dark:text-yellow-400"
+            ></i>
+          </div>
+        </div>
+      </div>
+
+      <div
+        class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 transition-colors"
+      >
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600 dark:text-gray-400">
+              Recent Activity
+            </p>
+            <p
+              id="lastMotion"
+              class="text-sm font-medium text-gray-900 dark:text-white mt-1"
+            >
+              No recent motion
+            </p>
+          </div>
+          <div
+            class="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center"
+          >
+            <i class="fas fa-clock text-purple-600 dark:text-purple-400"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Live Stream Section -->
+      <div class="lg:col-span-2">
+        <div
+          class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 overflow-hidden transition-colors"
+        >
+          <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between">
+              <h2
+                class="text-xl font-semibold text-gray-900 dark:text-white flex items-center"
+              >
+                <i
+                  class="fas fa-video mr-3 text-blue-600 dark:text-blue-400"
+                ></i>
+                Live Video Stream
+              </h2>
+              <div class="flex items-center gap-3">
+                <select
+                  id="cameraSelect"
+                  class="px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-700 text-gray-900 dark:text-white text-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                >
+                  <option value="">Select Camera</option>
+                  {% for camera in cameras %}
+                  <option value="{{ camera.id }}">{{ camera.name }}</option>
+                  {% endfor %}
+                </select>
+                <button
+                  id="snapshotBtn"
+                  onclick="takeSnapshot()"
+                  class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-all duration-200 text-sm font-medium"
+                  disabled
+                >
+                  <i class="fas fa-camera mr-2"></i>
+                  Snapshot
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Video Container -->
+          <div
+            class="relative bg-gray-900 dark:bg-gray-950 min-h-[400px] flex items-center justify-center"
+          >
+            <div id="streamContainer" class="w-full h-full">
+              <!-- Default state -->
+              <div
+                id="streamPlaceholder"
+                class="flex flex-col items-center justify-center h-[400px] text-gray-400"
+              >
+                <i class="fas fa-video text-6xl mb-4 opacity-50"></i>
+                <p class="text-lg font-medium">
+                  Select a camera to start monitoring
+                </p>
+                <p class="text-sm opacity-75 mt-1">
+                  Choose a camera from the dropdown above
+                </p>
+              </div>
+
+              <!-- Stream will be loaded here -->
+              <canvas id="motionCanvas" class="w-full h-full hidden"></canvas>
+            </div>
+
+            <!-- Motion Detection Overlay -->
+            <div id="motionOverlay" class="absolute top-4 left-4 hidden">
+              <div
+                class="bg-red-600 text-white px-3 py-2 rounded-lg shadow-lg flex items-center gap-2 animate-pulse"
+              >
+                <i class="fas fa-exclamation-circle"></i>
+                <span class="font-medium">Motion Detected!</span>
+              </div>
+            </div>
+
+            <!-- Detection Settings -->
+            <div class="absolute top-4 right-4">
+              <button
+                onclick="toggleSettings()"
+                class="w-10 h-10 bg-black/50 hover:bg-black/70 text-white rounded-lg transition-all duration-200 flex items-center justify-center"
+              >
+                <i class="fas fa-cog"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Settings Panel -->
+          <div
+            id="settingsPanel"
+            class="p-6 border-t border-gray-200 dark:border-gray-700 hidden"
+          >
+            <h3
+              class="text-lg font-semibold text-gray-900 dark:text-white mb-4"
+            >
+              Detection Settings
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                  >Sensitivity</label
+                >
+                <input
+                  type="range"
+                  id="sensitivitySlider"
+                  min="1"
+                  max="10"
+                  value="5"
+                  class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                />
+                <div
+                  class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1"
+                >
+                  <span>Low</span>
+                  <span>High</span>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+                  >Min Area</label
+                >
+                <input
+                  type="range"
+                  id="minAreaSlider"
+                  min="100"
+                  max="5000"
+                  value="1000"
+                  class="w-full h-2 bg-gray-200 dark:bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                />
+                <div
+                  class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1"
+                >
+                  <span>Small</span>
+                  <span>Large</span>
+                </div>
+              </div>
+
+              <div class="flex items-center">
+                <label class="flex items-center">
+                  <input
+                    type="checkbox"
+                    id="autoSnapshot"
+                    checked
+                    class="w-4 h-4 text-blue-600 bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500 focus:ring-2"
+                  />
+                  <span class="ml-2 text-sm text-gray-700 dark:text-gray-300"
+                    >Auto Snapshot</span
+                  >
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alerts Panel -->
+      <div class="lg:col-span-1">
+        <div
+          class="bg-white dark:bg-gray-800 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-700 transition-colors h-full"
+        >
+          <div class="p-6 border-b border-gray-200 dark:border-gray-700">
+            <div class="flex items-center justify-between">
+              <h2
+                class="text-xl font-semibold text-gray-900 dark:text-white flex items-center"
+              >
+                <i
+                  class="fas fa-bell mr-3 text-yellow-600 dark:text-yellow-400"
+                ></i>
+                Motion Alerts
+              </h2>
+              <span
+                id="alertCount"
+                class="bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-400 text-sm font-medium px-3 py-1 rounded-full"
+                >0</span
+              >
+            </div>
+          </div>
+
+          <!-- Alerts List -->
+          <div id="alertsList" class="max-h-[600px] overflow-y-auto">
+            <!-- Empty state -->
+            <div id="emptyAlerts" class="p-8 text-center">
+              <div
+                class="w-16 h-16 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <i
+                  class="fas fa-bell-slash text-gray-400 dark:text-gray-500 text-2xl"
+                ></i>
+              </div>
+              <h3
+                class="text-lg font-medium text-gray-900 dark:text-white mb-2"
+              >
+                No Motion Alerts
+              </h3>
+              <p class="text-gray-600 dark:text-gray-400 text-sm">
+                Start motion detection to begin monitoring for movement
+              </p>
+            </div>
+
+            <!-- Alerts will be populated here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Alert Sound -->
+<audio id="alertSound" preload="auto">
+  <source
+    src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmBBSDrCmfLQeCLzKHnI8N6OSAoPWKvnz6VWFQpFmN3xwW9eQzm+lvNFe..."
+    type="audio/wav"
+  />
+</audio>
+
+<script>
+  let motionDetection = {
+    active: false,
+    canvas: null,
+    ctx: null,
+    video: null,
+    backgroundFrame: null,
+    alerts: [],
+    currentCameraId: null,
+    stream: null,
+
+    // Detection settings
+    settings: {
+      sensitivity: 5,
+      minArea: 1000,
+      autoSnapshot: true,
+      threshold: 30,
+    },
+
+    init() {
+      this.canvas = document.getElementById("motionCanvas");
+      this.ctx = this.canvas.getContext("2d");
+      this.setupEventListeners();
+      this.loadStoredAlerts();
+      this.updateUI();
+    },
+
+    setupEventListeners() {
+      // Camera selection
+      document
+        .getElementById("cameraSelect")
+        .addEventListener("change", (e) => {
+          this.selectCamera(e.target.value);
+        });
+
+      // Settings sliders
+      document
+        .getElementById("sensitivitySlider")
+        .addEventListener("input", (e) => {
+          this.settings.sensitivity = parseInt(e.target.value);
+          this.settings.threshold = 50 - this.settings.sensitivity * 4;
+        });
+
+      document
+        .getElementById("minAreaSlider")
+        .addEventListener("input", (e) => {
+          this.settings.minArea = parseInt(e.target.value);
+        });
+
+      document
+        .getElementById("autoSnapshot")
+        .addEventListener("change", (e) => {
+          this.settings.autoSnapshot = e.target.checked;
+        });
+    },
+
+    selectCamera(cameraId) {
+      if (!cameraId) {
+        this.stopStream();
+        return;
+      }
+
+      this.currentCameraId = cameraId;
+      this.startStream(cameraId);
+    },
+
+    startStream(cameraId) {
+      this.stopStream();
+
+      // Show canvas, hide placeholder
+      document.getElementById("streamPlaceholder").style.display = "none";
+      this.canvas.classList.remove("hidden");
+
+      // Create video element
+      this.video = document.createElement("video");
+      this.video.crossOrigin = "anonymous";
+      this.video.autoplay = true;
+      this.video.muted = true;
+
+      // Set up stream URL
+      const streamUrl = `/video_feed/${cameraId}`;
+
+      // For MJPEG streams, use an image approach
+      this.startMJPEGStream(streamUrl);
+    },
+
+    startMJPEGStream(url) {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+
+      const updateFrame = () => {
+        if (!this.active && !this.currentCameraId) return;
+
+        img.onload = () => {
+          // Resize canvas to match image
+          this.canvas.width = img.width;
+          this.canvas.height = img.height;
+
+          // Draw current frame
+          this.ctx.drawImage(img, 0, 0);
+
+          // Process motion detection if active
+          if (this.active) {
+            this.detectMotion();
+          }
+
+          // Continue streaming
+          setTimeout(() => {
+            img.src = url + "?t=" + Date.now();
+          }, 100); // ~10 FPS
+        };
+
+        img.onerror = () => {
+          console.error("Stream error, retrying...");
+          setTimeout(() => {
+            if (this.currentCameraId) {
+              img.src = url + "?t=" + Date.now();
+            }
+          }, 1000);
+        };
+
+        img.src = url + "?t=" + Date.now();
+      };
+
+      updateFrame();
+    },
+
+    stopStream() {
+      this.currentCameraId = null;
+      this.backgroundFrame = null;
+
+      if (this.video) {
+        this.video.pause();
+        this.video.srcObject = null;
+        this.video = null;
+      }
+
+      // Show placeholder, hide canvas
+      this.canvas.classList.add("hidden");
+      document.getElementById("streamPlaceholder").style.display = "flex";
+
+      // Enable/disable snapshot button
+      document.getElementById("snapshotBtn").disabled = !this.currentCameraId;
+    },
+
+    detectMotion() {
+      if (!this.ctx || !this.canvas.width) return;
+
+      try {
+        // Get current frame data
+        const currentFrame = this.ctx.getImageData(
+          0,
+          0,
+          this.canvas.width,
+          this.canvas.height
+        );
+
+        if (!this.backgroundFrame) {
+          // Initialize background frame
+          this.backgroundFrame = currentFrame;
+          return;
+        }
+
+        // Calculate frame difference
+        const diff = this.calculateFrameDifference(
+          currentFrame,
+          this.backgroundFrame
+        );
+
+        // Find motion areas
+        const motionAreas = this.findMotionAreas(diff);
+
+        if (motionAreas.length > 0) {
+          this.onMotionDetected(motionAreas);
+        } else {
+          this.hideMotionOverlay();
+        }
+
+        // Update background frame gradually
+        this.updateBackgroundFrame(currentFrame);
+      } catch (error) {
+        console.error("Motion detection error:", error);
+      }
+    },
+
+    calculateFrameDifference(current, background) {
+      const diff = new ImageData(current.width, current.height);
+
+      for (let i = 0; i < current.data.length; i += 4) {
+        // Calculate grayscale difference
+        const currentGray =
+          (current.data[i] + current.data[i + 1] + current.data[i + 2]) / 3;
+        const backgroundGray =
+          (background.data[i] +
+            background.data[i + 1] +
+            background.data[i + 2]) /
+          3;
+
+        const difference = Math.abs(currentGray - backgroundGray);
+
+        // Apply threshold
+        if (difference > this.settings.threshold) {
+          diff.data[i] = diff.data[i + 1] = diff.data[i + 2] = 255;
+        } else {
+          diff.data[i] = diff.data[i + 1] = diff.data[i + 2] = 0;
+        }
+        diff.data[i + 3] = 255; // Alpha
+      }
+
+      return diff;
+    },
+
+    findMotionAreas(diffData) {
+      // Simple blob detection - count connected white pixels
+      const areas = [];
+      const visited = new Set();
+      const width = diffData.width;
+      const height = diffData.height;
+
+      for (let y = 0; y < height; y += 5) {
+        // Skip pixels for performance
+        for (let x = 0; x < width; x += 5) {
+          const idx = (y * width + x) * 4;
+          const key = `${x},${y}`;
+
+          if (diffData.data[idx] > 0 && !visited.has(key)) {
+            const area = this.floodFill(diffData, x, y, visited);
+            if (area > this.settings.minArea) {
+              areas.push({ x, y, area });
+            }
+          }
+        }
+      }
+
+      return areas;
+    },
+
+    floodFill(diffData, startX, startY, visited) {
+      const stack = [[startX, startY]];
+      let area = 0;
+      const width = diffData.width;
+      const height = diffData.height;
+
+      while (stack.length > 0) {
+        const [x, y] = stack.pop();
+        const key = `${x},${y}`;
+
+        if (visited.has(key) || x < 0 || x >= width || y < 0 || y >= height) {
+          continue;
+        }
+
+        const idx = (y * width + x) * 4;
+        if (diffData.data[idx] === 0) {
+          continue;
+        }
+
+        visited.add(key);
+        area++;
+
+        // Add neighbors (simplified 4-connectivity)
+        stack.push([x + 5, y], [x - 5, y], [x, y + 5], [x, y - 5]);
+      }
+
+      return area * 25; // Compensate for pixel skipping
+    },
+
+    updateBackgroundFrame(currentFrame) {
+      if (!this.backgroundFrame) return;
+
+      // Slowly update background (learning rate)
+      const alpha = 0.01;
+
+      for (let i = 0; i < currentFrame.data.length; i++) {
+        this.backgroundFrame.data[i] =
+          alpha * currentFrame.data[i] +
+          (1 - alpha) * this.backgroundFrame.data[i];
+      }
+    },
+
+    onMotionDetected(areas) {
+      this.showMotionOverlay();
+
+      // Create alert (but don't duplicate recent ones)
+      const now = Date.now();
+      const lastAlert = this.alerts[0];
+
+      if (!lastAlert || now - lastAlert.timestamp > 2000) {
+        // 2 second cooldown
+        const alert = {
+          id: Date.now(),
+          timestamp: now,
+          cameraId: this.currentCameraId,
+          cameraName:
+            document.getElementById("cameraSelect").selectedOptions[0]?.text ||
+            "Unknown Camera",
+          areas: areas.length,
+          totalArea: areas.reduce((sum, area) => sum + area.area, 0),
+          snapshot: null,
+        };
+
+        // Take snapshot if enabled
+        if (this.settings.autoSnapshot) {
+          alert.snapshot = this.captureSnapshot();
+        }
+
+        this.addAlert(alert);
+        this.playAlertSound();
+      }
+    },
+
+    showMotionOverlay() {
+      document.getElementById("motionOverlay").classList.remove("hidden");
+    },
+
+    hideMotionOverlay() {
+      document.getElementById("motionOverlay").classList.add("hidden");
+    },
+
+    captureSnapshot() {
+      if (!this.canvas || !this.canvas.width) return null;
+
+      try {
+        return this.canvas.toDataURL("image/jpeg", 0.8);
+      } catch (error) {
+        console.error("Snapshot capture error:", error);
+        return null;
+      }
+    },
+
+    addAlert(alert) {
+      this.alerts.unshift(alert); // Add to beginning
+
+      // Limit to 50 alerts
+      if (this.alerts.length > 50) {
+        this.alerts = this.alerts.slice(0, 50);
+      }
+
+      this.saveAlerts();
+      this.updateAlertsUI();
+      this.updateStatsUI();
+    },
+
+    updateAlertsUI() {
+      const alertsList = document.getElementById("alertsList");
+      const emptyState = document.getElementById("emptyAlerts");
+      const alertCount = document.getElementById("alertCount");
+
+      alertCount.textContent = this.alerts.length;
+
+      if (this.alerts.length === 0) {
+        emptyState.style.display = "block";
+        return;
+      }
+
+      emptyState.style.display = "none";
+
+      const alertsHTML = this.alerts
+        .map(
+          (alert) => `
+      <div class="p-4 border-b border-gray-200 dark:border-gray-700 last:border-b-0 hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+        <div class="flex items-start gap-3">
+          <div class="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center flex-shrink-0">
+            <i class="fas fa-exclamation-triangle text-red-600 dark:text-red-400 text-sm"></i>
+          </div>
+          <div class="flex-1 min-w-0">
+            <h4 class="text-sm font-semibold text-gray-900 dark:text-white mb-1">
+              Motion in ${alert.cameraName}
+            </h4>
+            <p class="text-xs text-gray-600 dark:text-gray-400 mb-2">
+              ${this.formatTime(alert.timestamp)} • ${alert.areas} area${
+            alert.areas !== 1 ? "s" : ""
+          }
+            </p>
+            <div class="flex items-center gap-2">
+              ${
+                alert.snapshot
+                  ? `
+                <button onclick="motionDetection.viewSnapshot('${alert.id}')" class="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded hover:bg-blue-200 dark:hover:bg-blue-900/50 transition-colors">
+                  <i class="fas fa-image mr-1"></i>View
+                </button>
+              `
+                  : ""
+              }
+              <button onclick="motionDetection.deleteAlert('${
+                alert.id
+              }')" class="text-xs px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors">
+                <i class="fas fa-trash mr-1"></i>Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `
+        )
+        .join("");
+
+      alertsList.innerHTML = alertsHTML;
+    },
+
+    updateStatsUI() {
+      // Today's alerts count
+      const today = new Date().toDateString();
+      const todayAlerts = this.alerts.filter(
+        (alert) => new Date(alert.timestamp).toDateString() === today
+      ).length;
+
+      document.getElementById("todayAlerts").textContent = todayAlerts;
+
+      // Last motion time
+      if (this.alerts.length > 0) {
+        const lastMotion = this.formatTimeAgo(this.alerts[0].timestamp);
+        document.getElementById("lastMotion").textContent = lastMotion;
+      }
+
+      // Active cameras (simplified - just show if current camera is selected)
+      document.getElementById("activeCameras").textContent = this
+        .currentCameraId
+        ? "1"
+        : "0";
+    },
+
+    formatTime(timestamp) {
+      return new Date(timestamp).toLocaleTimeString();
+    },
+
+    formatTimeAgo(timestamp) {
+      const diff = Date.now() - timestamp;
+      const minutes = Math.floor(diff / 60000);
+      const hours = Math.floor(minutes / 60);
+
+      if (minutes < 1) return "Just now";
+      if (minutes < 60) return `${minutes}m ago`;
+      if (hours < 24) return `${hours}h ago`;
+      return new Date(timestamp).toLocaleDateString();
+    },
+
+    viewSnapshot(alertId) {
+      const alert = this.alerts.find((a) => a.id == alertId);
+      if (alert && alert.snapshot) {
+        // Create modal to view snapshot
+        const modal = document.createElement("div");
+        modal.className =
+          "fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4";
+        modal.innerHTML = `
+        <div class="bg-white dark:bg-gray-800 rounded-2xl max-w-4xl max-h-[90vh] overflow-hidden">
+          <div class="p-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between">
+            <h3 class="text-lg font-semibold text-gray-900 dark:text-white">Motion Snapshot</h3>
+            <button onclick="this.closest('.fixed').remove()" class="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="p-4">
+            <img src="${alert.snapshot}" alt="Motion Snapshot" class="max-w-full max-h-[70vh] object-contain mx-auto rounded-lg">
+          </div>
+        </div>
+      `;
+        document.body.appendChild(modal);
+
+        // Close on background click
+        modal.addEventListener("click", (e) => {
+          if (e.target === modal) {
+            modal.remove();
+          }
+        });
+      }
+    },
+
+    deleteAlert(alertId) {
+      this.alerts = this.alerts.filter((alert) => alert.id != alertId);
+      this.saveAlerts();
+      this.updateAlertsUI();
+      this.updateStatsUI();
+    },
+
+    playAlertSound() {
+      try {
+        const audio = document.getElementById("alertSound");
+        audio.currentTime = 0;
+        audio.play().catch((e) => console.log("Audio play failed:", e));
+      } catch (error) {
+        console.log("Audio not available");
+      }
+    },
+
+    saveAlerts() {
+      try {
+        localStorage.setItem("motionAlerts", JSON.stringify(this.alerts));
+      } catch (error) {
+        console.error("Failed to save alerts:", error);
+      }
+    },
+
+    loadStoredAlerts() {
+      try {
+        const stored = localStorage.getItem("motionAlerts");
+        if (stored) {
+          this.alerts = JSON.parse(stored);
+          // Clean up old alerts (older than 7 days)
+          const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+          this.alerts = this.alerts.filter(
+            (alert) => alert.timestamp > weekAgo
+          );
+        }
+      } catch (error) {
+        console.error("Failed to load alerts:", error);
+        this.alerts = [];
+      }
+    },
+
+    updateUI() {
+      this.updateAlertsUI();
+      this.updateStatsUI();
+
+      // Update detection status
+      const statusText = document.getElementById("statusText");
+      const statusIcon = document.getElementById("statusIcon");
+      const statusIconContainer = document.getElementById(
+        "statusIconContainer"
+      );
+      const toggleBtn = document.getElementById("toggleDetection");
+      const detectionStatus = document.getElementById("detectionStatus");
+
+      if (this.active) {
+        statusText.textContent = "Active";
+        statusText.className =
+          "text-lg font-bold text-green-600 dark:text-green-400 mt-1";
+        statusIcon.className = "fas fa-play text-green-600 dark:text-green-400";
+        statusIconContainer.className =
+          "w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center";
+        toggleBtn.className =
+          "flex-1 sm:flex-none px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl transition-all duration-200 shadow-sm font-medium";
+        detectionStatus.innerHTML =
+          '<i class="fas fa-stop mr-2"></i>Stop Detection';
+      } else {
+        statusText.textContent = "Inactive";
+        statusText.className =
+          "text-lg font-bold text-red-600 dark:text-red-400 mt-1";
+        statusIcon.className = "fas fa-pause text-red-600 dark:text-red-400";
+        statusIconContainer.className =
+          "w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center";
+        toggleBtn.className =
+          "flex-1 sm:flex-none px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-xl transition-all duration-200 shadow-sm font-medium";
+        detectionStatus.innerHTML =
+          '<i class="fas fa-play mr-2"></i>Start Detection';
+      }
+    },
+  };
+
+  // Global functions
+  function toggleMotionDetection() {
+    motionDetection.active = !motionDetection.active;
+    motionDetection.updateUI();
+
+    if (motionDetection.active && !motionDetection.currentCameraId) {
+      showNotification("Please select a camera first", "warning");
+      motionDetection.active = false;
+      motionDetection.updateUI();
+    }
+  }
+
+  function clearAllAlerts() {
+    if (confirm("Are you sure you want to clear all motion alerts?")) {
+      motionDetection.alerts = [];
+      motionDetection.saveAlerts();
+      motionDetection.updateAlertsUI();
+      motionDetection.updateStatsUI();
+      showNotification("All alerts cleared", "success");
+    }
+  }
+
+  function takeSnapshot() {
+    if (motionDetection.currentCameraId) {
+      const snapshot = motionDetection.captureSnapshot();
+      if (snapshot) {
+        // Create and download the snapshot
+        const link = document.createElement("a");
+        link.download = `snapshot_${Date.now()}.jpg`;
+        link.href = snapshot;
+        link.click();
+        showNotification("Snapshot captured", "success");
+      }
+    }
+  }
+
+  function toggleSettings() {
+    const panel = document.getElementById("settingsPanel");
+    panel.classList.toggle("hidden");
+  }
+
+  function showNotification(message, type = "info") {
+    const colors = {
+      success: "bg-green-500",
+      error: "bg-red-500",
+      warning: "bg-yellow-500",
+      info: "bg-blue-500",
+    };
+
+    const notification = document.createElement("div");
+    notification.className = `fixed top-4 right-4 z-50 ${colors[type]} text-white p-4 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full`;
+    notification.innerHTML = `
+    <div class="flex items-center gap-2">
+      <i class="fas fa-${
+        type === "success"
+          ? "check"
+          : type === "error"
+          ? "times"
+          : type === "warning"
+          ? "exclamation"
+          : "info"
+      }-circle"></i>
+      <span>${message}</span>
+    </div>
+  `;
+
+    document.body.appendChild(notification);
+
+    setTimeout(() => notification.classList.remove("translate-x-full"), 100);
+    setTimeout(() => {
+      notification.classList.add("translate-x-full");
+      setTimeout(() => notification.remove(), 300);
+    }, 3000);
+  }
+
+  // Initialize when page loads
+  document.addEventListener("DOMContentLoaded", () => {
+    motionDetection.init();
+  });
+</script>
+
+{% endblock %}

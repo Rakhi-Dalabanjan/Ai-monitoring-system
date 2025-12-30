@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Land Monitor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+    <style>
+      .modal-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow-y: auto;
+      }
+      .glass-container {
+        background: rgba(30, 30, 30, 0.85);
+        border-radius: 16px;
+        padding: 32px 24px 24px 24px;
+        width: 370px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+        text-align: center;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .modal-header-bar {
+        background: #16b5c3;
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 500;
+        border-radius: 10px;
+        padding: 10px 0;
+        margin-bottom: 18px;
+        letter-spacing: 0.5px;
+      }
+      .modal-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 18px;
+        margin-top: 0;
+        color: #fff;
+      }
+      .modal-label {
+        display: block;
+        text-align: left;
+        font-size: 15px;
+        margin-bottom: 4px;
+        margin-top: 10px;
+        color: #fff;
+        font-weight: 500;
+      }
+      .modal-input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 7px;
+        border: none;
+        background: #eaf6ff;
+        color: #222;
+        font-size: 15px;
+        margin-bottom: 8px;
+        outline: none;
+      }
+      .modal-input::placeholder {
+        color: #8ca6b8;
+        opacity: 1;
+      }
+      .modal-btn {
+        margin-top: 12px;
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        background: #16b5c3;
+        color: #fff;
+        font-size: 17px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .modal-btn:hover {
+        background: #1196a3;
+      }
+      .modal-link {
+        margin-top: 10px;
+        font-size: 15px;
+        color: #fff;
+      }
+      .modal-link a {
+        color: #fff;
+        font-weight: 300; /* thin */
+        text-decoration: underline;
+      }
+      .flash-message {
+        background-color: #ffe5e5;
+        border-left: 5px solid #ff4d4d;
+        color: #b30000;
+        padding: 10px 15px;
+        margin-bottom: 15px;
+        font-size: 14px;
+        border-radius: 6px;
+        text-align: center;
+      }
+      .close-btn {
+        position: absolute;
+        top: 12px;
+        right: 18px;
+        font-size: 22px;
+        color: #fff;
+        background: none;
+        border: none;
+        cursor: pointer;
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body class="bg-white text-gray-800">
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal-bg hidden">
+      <div class="glass-container animate-fadeIn relative">
+        <button class="close-btn" onclick="closeModals()">&times;</button>
+        <h2 class="modal-title">Login</h2>
+        <!-- {% with messages = get_flashed_messages(category_filter=['login_error'])
+        %} {% if messages %}
+        <div class="flash-message" id="modal-flash">{{ messages[0] }}</div>
+        <script>
+          setTimeout(function () {
+            var flash = document.getElementById("modal-flash");
+            if (flash) flash.style.display = "none";
+          }, 2500);
+        </script>
+        {% endif %} {% endwith %} -->
+        <form
+          method="POST"
+          action="{{ url_for('auth.login') }}"
+          class="space-y-6"
+          autocomplete="off"
+        >
+          <div class="relative mb-6">
+            <input
+              type="email"
+              id="login-email"
+              name="email"
+              class="modal-input peer bg-white shadow-lg border-2 border-red-600 rounded w-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+              placeholder=" "
+              autocomplete="off"
+              required
+            />
+            <label
+              for="login-email"
+              class="absolute left-3 top-2 text-gray-500 bg-transparent px-1 font-bold transition-all duration-200 pointer-events-none peer-placeholder-shown:top-2 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:-top-7 peer-focus:text-sm peer-focus:text-red-600 peer-[&:not(:placeholder-shown)]:-top-7 peer-[&:not(:placeholder-shown)]:text-sm peer-[&:not(:placeholder-shown)]:text-red-600"
+              style="background: transparent"
+            >
+              Email
+            </label>
+          </div>
+          <div class="relative mb-6">
+            <input
+              type="password"
+              id="login-password"
+              name="password"
+              class="modal-input peer bg-white shadow-lg border-2 border-red-600 rounded w-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+              placeholder=" "
+              autocomplete="off"
+              required
+            />
+            <label
+              for="login-password"
+              class="absolute left-3 top-2 text-gray-500 bg-transparent px-1 font-bold transition-all duration-200 pointer-events-none peer-placeholder-shown:top-2 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:-top-7 peer-focus:text-sm peer-focus:text-red-600 peer-[&:not(:placeholder-shown)]:-top-7 peer-[&:not(:placeholder-shown)]:text-sm peer-[&:not(:placeholder-shown)]:text-red-600"
+              style="background: transparent"
+            >
+              Password
+            </label>
+          </div>
+          <button type="submit" class="modal-btn">Login</button>
+          <p class="modal-link">
+            <a
+              href="#"
+              onclick="openRequestOtp();return false;"
+              class="font-light"
+            >
+              <b>Forgot Password?</b>
+            </a>
+          </p>
+        </form>
+        <p class="modal-link">
+          <a
+            href="#"
+            onclick="switchToRegister();return false;"
+            class="font-light"
+          >
+            <b>Don't have an account? Register</b>
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div id="registerModal" class="modal-bg hidden">
+      <div class="glass-container animate-fadeIn relative">
+        <button class="close-btn" onclick="closeModals()">&times;</button>
+        <h2 class="modal-title">Register</h2>
+        <!-- {% with messages =
+        get_flashed_messages(category_filter=['register_error']) %} {% if
+        messages %}
+        <div class="flash-message" id="modal-flash">{{ messages[0] }}</div>
+        <script>
+          setTimeout(function () {
+            var flash = document.getElementById("modal-flash");
+            if (flash) flash.style.display = "none";
+          }, 2500);
+        </script>
+        {% endif %} {% endwith %} -->
+        <form
+          method="POST"
+          action="{{ url_for('auth.register') }}"
+          class="space-y-6"
+          autocomplete="off"
+        >
+          <div class="relative mb-6">
+            <input
+              type="text"
+              id="register-username"
+              name="username"
+              class="modal-input peer bg-white shadow-lg border-2 border-red-600 rounded w-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+              placeholder=" "
+              autocomplete="off"
+              required
+            />
+            <label
+              for="register-username"
+              class="absolute left-3 top-2 text-gray-500 bg-transparent px-1 font-bold transition-all duration-200 pointer-events-none peer-placeholder-shown:top-2 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:-top-7 peer-focus:text-sm peer-focus:text-red-600 peer-[&:not(:placeholder-shown)]:-top-7 peer-[&:not(:placeholder-shown)]:text-sm peer-[&:not(:placeholder-shown)]:text-red-600"
+              style="background: transparent"
+            >
+              Username
+            </label>
+          </div>
+          <div class="relative mb-6">
+            <input
+              type="email"
+              id="register-email"
+              name="email"
+              class="modal-input peer bg-white shadow-lg border-2 border-red-600 rounded w-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+              placeholder=" "
+              autocomplete="off"
+              required
+            />
+            <label
+              for="register-email"
+              class="absolute left-3 top-2 text-gray-500 bg-transparent px-1 font-bold transition-all duration-200 pointer-events-none peer-placeholder-shown:top-2 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:-top-7 peer-focus:text-sm peer-focus:text-red-600 peer-[&:not(:placeholder-shown)]:-top-7 peer-[&:not(:placeholder-shown)]:text-sm peer-[&:not(:placeholder-shown)]:text-red-600"
+              style="background: transparent"
+            >
+              Email
+            </label>
+          </div>
+          <div class="relative mb-6">
+            <input
+              type="password"
+              id="register-password"
+              name="password"
+              class="modal-input peer bg-white shadow-lg border-2 border-red-600 rounded w-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+              placeholder=" "
+              autocomplete="off"
+              required
+            />
+            <label
+              for="register-password"
+              class="absolute left-3 top-2 text-gray-500 bg-transparent px-1 font-bold transition-all duration-200 pointer-events-none peer-placeholder-shown:top-2 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:-top-7 peer-focus:text-sm peer-focus:text-red-600 peer-[&:not(:placeholder-shown)]:-top-7 peer-[&:not(:placeholder-shown)]:text-sm peer-[&:not(:placeholder-shown)]:text-red-600"
+              style="background: transparent"
+            >
+              Password
+            </label>
+          </div>
+          <button type="submit" class="modal-btn">Register</button>
+        </form>
+        <p class="modal-link">
+          <a
+            href="#"
+            onclick="switchToLogin();return false;"
+            class="font-light"
+          >
+            <b>Already have an account? Login</b>
+          </a>
+        </p>
+      </div>
+    </div>
+
+    <!-- Request OTP Modal -->
+    <div id="otpRequestModal" class="modal-bg hidden">
+      <div class="glass-container animate-fadeIn relative">
+        <button class="close-btn" onclick="closeModals()">&times;</button>
+        <h2 class="modal-title">🔐 Forgot Password</h2>
+        <!-- {% with messages = get_flashed_messages(category_filter=['otp_error'])
+        %} {% if messages %}
+        <div class="flash-message" id="modal-flash">{{ messages[0] }}</div>
+        <script>
+          setTimeout(function () {
+            var flash = document.getElementById("modal-flash");
+            if (flash) flash.style.display = "none";
+          }, 2500);
+        </script>
+        {% endif %} {% endwith %} -->
+        <form
+          method="POST"
+          action="{{ url_for('auth.request_otp') }}"
+          class="space-y-6"
+          autocomplete="off"
+        >
+          <div class="relative mb-6">
+            <input
+              type="email"
+              id="otp-email"
+              name="email"
+              class="modal-input peer bg-white shadow-lg border-2 border-red-600 rounded w-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+              placeholder=" "
+              autocomplete="off"
+              required
+            />
+            <label
+              for="otp-email"
+              class="absolute left-3 top-2 text-gray-500 bg-transparent px-1 font-bold transition-all duration-200 pointer-events-none peer-placeholder-shown:top-2 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:-top-7 peer-focus:text-sm peer-focus:text-red-600 peer-[&:not(:placeholder-shown)]:-top-7 peer-[&:not(:placeholder-shown)]:text-sm peer-[&:not(:placeholder-shown)]:text-red-600"
+              style="background: transparent"
+            >
+              Email
+            </label>
+          </div>
+          <button type="submit" class="modal-btn">Send OTP</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Verify OTP Modal -->
+    <div id="verifyOtpModal" class="modal-bg hidden">
+      <div class="glass-container animate-fadeIn relative">
+        <button class="close-btn" onclick="closeModals()">&times;</button>
+        <h2 class="modal-title">🔒 Enter OTP</h2>
+        <!-- {% with messages =
+        get_flashed_messages(category_filter=['otp_verify_error']) %} {% if
+        messages %}
+        <div class="flash-message" id="modal-flash">{{ messages[0] }}</div>
+        <script>
+          setTimeout(function () {
+            var flash = document.getElementById("modal-flash");
+            if (flash) flash.style.display = "none";
+          }, 2500);
+        </script>
+        {% endif %} {% endwith %} -->
+        <form
+          method="POST"
+          action="{{ url_for('auth.verify_otp') }}"
+          class="space-y-6"
+          autocomplete="off"
+        >
+          <div class="relative mb-6">
+            <input
+              type="text"
+              id="otp-code"
+              name="otp"
+              class="modal-input peer bg-white shadow-lg border-2 border-red-600 rounded w-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+              placeholder=" "
+              autocomplete="off"
+              required
+            />
+            <label
+              for="otp-code"
+              class="absolute left-3 top-2 text-gray-500 bg-transparent px-1 font-bold transition-all duration-200 pointer-events-none peer-placeholder-shown:top-2 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:-top-7 peer-focus:text-sm peer-focus:text-red-600 peer-[&:not(:placeholder-shown)]:-top-7 peer-[&:not(:placeholder-shown)]:text-sm peer-[&:not(:placeholder-shown)]:text-red-600"
+              style="background: transparent"
+            >
+              OTP
+            </label>
+          </div>
+          <button type="submit" class="modal-btn">Verify</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Set New Password Modal -->
+    <div id="newPasswordModal" class="modal-bg hidden">
+      <div class="glass-container animate-fadeIn relative">
+        <button class="close-btn" onclick="closeModals()">&times;</button>
+        <h2 class="modal-title">🔑 Reset Password</h2>
+        <!-- {% with messages =
+        get_flashed_messages(category_filter=['password_reset_error']) %} {% if
+        messages %}
+        <div class="flash-message" id="modal-flash">{{ messages[0] }}</div>
+        <script>
+          setTimeout(function () {
+            var flash = document.getElementById("modal-flash");
+            if (flash) flash.style.display = "none";
+          }, 2500);
+        </script>
+        {% endif %} {% endwith %} -->
+        <form
+          method="POST"
+          action="{{ url_for('auth.set_new_password') }}"
+          class="space-y-6"
+          autocomplete="off"
+        >
+          <div class="relative mb-6">
+            <input
+              type="password"
+              id="new-password"
+              name="new_password"
+              class="modal-input peer bg-white shadow-lg border-2 border-red-600 rounded w-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+              placeholder=" "
+              autocomplete="off"
+              required
+            />
+            <label
+              for="new-password"
+              class="absolute left-3 top-2 text-gray-500 bg-transparent px-1 font-bold transition-all duration-200 pointer-events-none peer-placeholder-shown:top-2 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:-top-7 peer-focus:text-sm peer-focus:text-red-600 peer-[&:not(:placeholder-shown)]:-top-7 peer-[&:not(:placeholder-shown)]:text-sm peer-[&:not(:placeholder-shown)]:text-red-600"
+              style="background: transparent"
+            >
+              New Password
+            </label>
+          </div>
+          <div class="relative mb-6">
+            <input
+              type="password"
+              id="confirm-password"
+              name="confirm_password"
+              class="modal-input peer bg-white shadow-lg border-2 border-red-600 rounded w-full px-4 py-2 focus:outline-none focus:ring-2 focus:ring-red-600"
+              placeholder=" "
+              autocomplete="off"
+              required
+            />
+            <label
+              for="confirm-password"
+              class="absolute left-3 top-2 text-gray-500 bg-transparent px-1 font-bold transition-all duration-200 pointer-events-none peer-placeholder-shown:top-2 peer-placeholder-shown:text-base peer-placeholder-shown:text-gray-400 peer-focus:-top-7 peer-focus:text-sm peer-focus:text-red-600 peer-[&:not(:placeholder-shown)]:-top-7 peer-[&:not(:placeholder-shown)]:text-sm peer-[&:not(:placeholder-shown)]:text-red-600"
+              style="background: transparent"
+            >
+              Confirm Password
+            </label>
+          </div>
+          <button type="submit" class="modal-btn">Reset</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header
+      class="bg-gray-900 text-white p-4 flex justify-between items-center"
+      data-aos="fade-down"
+    >
+      <h1 class="text-xl font-semibold">Land Monitor</h1>
+      <button
+        onclick="openLogin()"
+        class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded"
+      >
+        Login
+      </button>
+    </header>
+
+    <!-- Hero Section -->
+    <section
+      class="relative w-full h-screen bg-cover bg-center"
+      style="background-image: url('{{ url_for('static', filename='images/lp.png') }}');"
+    >
+      <div
+        class="absolute inset-0 bg-black/50 flex flex-col justify-center items-center text-center text-white px-4"
+      >
+        <h2 class="text-5xl font-bold mb-2" data-aos="fade-down">
+          Secure Vision
+        </h2>
+        <div
+          class="w-16 h-1 bg-red-600 mt-3 mb-3"
+          data-aos="zoom-in"
+          data-aos-delay="300"
+        ></div>
+        <p class="text-2xl mb-6" data-aos="fade-up" data-aos-delay="500">
+          Empowering Your Safety with Advanced Surveillance
+        </p>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="py-16 bg-white px-4">
+      <div
+        class="flex flex-col md:flex-row items-center justify-center w-full gap-6"
+      >
+        <div
+          class="w-full md:w-1/2 p-4"
+          data-aos="flip-left"
+          data-aos-delay="100"
+        >
+          <video
+            class="w-full h-auto rounded-lg shadow-lg"
+            autoplay
+            muted
+            loop
+            playsinline
+          >
+            <source
+              src="{{ url_for('static', filename='images/cctv_video.mp4') }}"
+              type="video/mp4"
+            />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <div
+          class="w-full md:w-1/2 p-4 text-center md:text-left"
+          data-aos="fade-left"
+          data-aos-delay="300"
+        >
+          <h2 class="text-5xl font-bold mb-4">
+            About
+            <span class="relative inline-block">
+              <span class="relative z-10">Secure Vision</span>
+              <span
+                class="absolute left-0 w-full h-1 bg-red-600 bottom-[-6px]"
+              ></span>
+            </span>
+          </h2>
+          <p class="text-xl leading-relaxed text-gray-800">
+            At Secure Vision, we specialize in providing state-of-the-art camera
+            surveillance solutions to ensure the safety and peace of mind of our
+            valued customers. With a focus on innovation and reliability, we
+            offer advanced systems tailored to meet your specific security
+            needs. Committed to excellence, our team strives to deliver
+            top-quality service and support.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quote Section -->
+    <section
+      class="relative w-full h-screen bg-fixed bg-center bg-no-repeat bg-cover"
+      style="background-image: url('{{ url_for('static', filename='images/main_bg1.png') }}');"
+    >
+      <div
+        class="absolute inset-0 bg-black/60 flex items-center justify-between px-10"
+      >
+        <!-- Left: Text Box -->
+        <div
+          class="bg-white/85 p-10 max-w-2xl rounded-xl shadow-xl backdrop-blur-sm"
+          data-aos="fade-up-right"
+          data-aos-delay="200"
+        >
+          <h2 class="text-5xl font-extrabold text-gray-900 mb-4">
+            Your Security, Our Priority
+          </h2>
+          <div class="w-20 h-1 bg-red-600 mb-4"></div>
+          <p class="text-lg text-gray-700 font-medium">
+            Professional Surveillance for a Safer Environment
+          </p>
+        </div>
+
+        <!-- Right: Flipped CCTV GIF -->
+        <div
+          class="absolute right-10 top-1/2 transform -translate-y-1/2 scale-x-[-1] z-20"
+        >
+          <img
+            src="{{ url_for('static', filename='images/cctv3-video.gif') }}"
+            alt="Flipped CCTV"
+            class="w-[400px] md:w-[500px] lg:w-[600px] object-contain"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="py-16 bg-gray-50">
+      <div
+        class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 text-center"
+      >
+        <!-- Card 1 -->
+        <div
+          class="bg-white rounded-xl shadow p-6 border-b-4 border-red-600 group"
+          data-aos="zoom-in-up"
+        >
+          <div
+            class="relative w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden"
+          >
+            <img
+              src="/static/images/cctv.png"
+              alt="Remote Monitoring"
+              class="w-full h-full object-cover transition duration-300 group-hover:hidden"
+            />
+            <img
+              src="/static/images/cctv.gif"
+              alt="Remote Monitoring Animated"
+              class="w-full h-full object-cover hidden group-hover:block transition duration-300"
+            />
+          </div>
+          <h4 class="text-xl font-bold mb-2">Remote Monitoring Services</h4>
+          <p class="text-gray-600">
+            Stay connected and monitor your premises with our advanced remote
+            access features.
+          </p>
+        </div>
+
+        <!-- Card 2 -->
+        <div
+          class="bg-white rounded-xl shadow p-6 border-b-4 border-red-600 group"
+          data-aos="zoom-in-up"
+          data-aos-delay="200"
+        >
+          <div
+            class="relative w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden"
+          >
+            <img
+              src="/static/images/shield.png"
+              alt="Commercial Security"
+              class="w-full h-full object-cover transition duration-300 group-hover:hidden"
+            />
+            <img
+              src="/static/images/shield.gif"
+              alt="Commercial Security Animated"
+              class="w-full h-full object-cover hidden group-hover:block transition duration-300"
+            />
+          </div>
+          <h4 class="text-xl font-bold mb-2">Commercial Security Solutions</h4>
+          <p class="text-gray-600">
+            Protect your commercial property with our reliable surveillance
+            configurations.
+          </p>
+        </div>
+
+        <!-- Card 3 -->
+        <div
+          class="bg-white rounded-xl shadow p-6 border-b-4 border-red-600 group"
+          data-aos="zoom-in-up"
+          data-aos-delay="400"
+        >
+          <div
+            class="relative w-24 h-24 mx-auto mb-4 rounded-full overflow-hidden"
+          >
+            <img
+              src="/static/images/monitoring.png"
+              alt="Residential Surveillance"
+              class="w-full h-full object-cover transition duration-300 group-hover:hidden"
+            />
+            <img
+              src="/static/images/monitoring.gif"
+              alt="Residential Surveillance Animated"
+              class="w-full h-full object-cover hidden group-hover:block transition duration-300"
+            />
+          </div>
+          <h4 class="text-xl font-bold mb-2">
+            Residential Surveillance Systems
+          </h4>
+          <p class="text-gray-600">
+            Enhance the safety of your home with our camera systems for
+            residential needs.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="py-16 bg-white">
+      <div
+        class="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-12"
+      >
+        <div class="text-center md:text-left space-y-4" data-aos="fade-right">
+          <h2 class="text-2xl font-bold uppercase">Contact</h2>
+          <div class="w-16 h-1 bg-red-600 mx-auto md:mx-0 my-2"></div>
+          <p class="text-gray-800">Hubli, Karnataka, India</p>
+          <div
+            class="text-red-700 flex items-center justify-center md:justify-start space-x-2"
+          >
+            <span>📞</span><span class="underline">333-333-0004</span>
+          </div>
+          <div
+            class="text-red-700 flex items-center justify-center md:justify-start space-x-2"
+          >
+            <span>📧</span
+            ><span class="underline">rakhidalabanja@gmail.com</span>
+          </div>
+          <div
+            class="text-red-700 flex items-center justify-center md:justify-start space-x-2"
+          >
+            <span>🕒</span><span>Mon-Fri : 08:00am–7:00pm</span>
+          </div>
+        </div>
+
+        <form
+          action="/contact"
+          method="POST"
+          class="space-y-4"
+          data-aos="flip-up"
+          data-aos-delay="300"
+        >
+          <div class="flex flex-col md:flex-row gap-4">
+            <input
+              type="text"
+              name="name"
+              placeholder="Name"
+              class="w-full px-4 py-2 border-2 border-gray-800 rounded focus:outline-none focus:ring-2 focus:ring-red-600 bg-white shadow-lg"
+              required
+            />
+            <input
+              type="text"
+              name="phone"
+              placeholder="Phone"
+              class="w-full px-4 py-2 border-2 border-gray-800 rounded focus:outline-none focus:ring-2 focus:ring-red-600 bg-white shadow-lg"
+            />
+          </div>
+          <input
+            type="email"
+            name="email"
+            placeholder="Email address"
+            class="w-full px-4 py-2 border-2 border-gray-800 rounded focus:outline-none focus:ring-2 focus:ring-red-600 bg-white shadow-lg"
+            required
+          />
+          <textarea
+            name="message"
+            placeholder="Message"
+            class="w-full px-4 py-2 border-2 border-gray-800 rounded h-32 resize-none focus:outline-none focus:ring-2 focus:ring-red-600 bg-white shadow-lg"
+            required
+          ></textarea>
+          <button
+            type="submit"
+            class="w-full bg-red-700 text-white py-2 rounded hover:bg-red-800 transition"
+          >
+            CONTACT US
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ✅ Modal Toggle Script -->
+    <script>
+      function closeModals() {
+        [
+          "loginModal",
+          "registerModal",
+          "otpRequestModal",
+          "verifyOtpModal",
+          "newPasswordModal",
+        ].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add("hidden");
+        });
+      }
+
+      function openLogin() {
+        closeModals();
+        document.getElementById("loginModal").classList.remove("hidden");
+      }
+      function openRegister() {
+        closeModals();
+        document.getElementById("registerModal").classList.remove("hidden");
+      }
+      function openRequestOtp() {
+        closeModals();
+        document.getElementById("otpRequestModal").classList.remove("hidden");
+      }
+      function openVerifyOtp() {
+        closeModals();
+        document.getElementById("verifyOtpModal").classList.remove("hidden");
+      }
+      function openSetNewPassword() {
+        closeModals();
+        document.getElementById("newPasswordModal").classList.remove("hidden");
+      }
+      function switchToRegister() {
+        closeModals();
+        openRegister();
+      }
+      function switchToLogin() {
+        closeModals();
+        openLogin();
+      }
+    </script>
+
+    <!-- AOS Scripts -->
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+      AOS.init({
+        duration: 1000,
+        once: true,
+        easing: "ease-in-out",
+      });
+    </script>
+
+    <!-- ✅ Conditional Modal Trigger (JS only, NO flash block outside modals) -->
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for
+    category, message in messages %}
+    <div
+      id="global-flash-{{ loop.index }}"
+      class="fixed top-6 left-1/2 transform -translate-x-1/2 z-50 bg-white text-red-700 px-6 py-3 rounded shadow-lg border-l-4 border-red-600 font-semibold text-lg"
+      style="display: none"
+    >
+      {{ message }}
+    </div>
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        var flash = document.getElementById("global-flash-{{ loop.index }}");
+        if (flash) {
+          flash.style.display = "block";
+          setTimeout(function () {
+            flash.style.display = "none";
+          }, 2500);
+        }
+        // Modal triggers
+        var category = "{{ category }}";
+        if (category === "otp_error") {
+          openRequestOtp();
+        } else if (category === "otp_verify_error") {
+          openVerifyOtp();
+        } else if (category === "password_reset_error") {
+          openSetNewPassword();
+        } else if (
+          category === "register_error" ||
+          category === "register_success"
+        ) {
+          openRegister();
+        } else if (category === "login_error" || category === "success") {
+          openLogin();
+        }
+      });
+    </script>
+    {% endfor %} {% endwith %}
+  </body>
+</html>

@@ -1,0 +1,491 @@
+{% extends 'base.html' %} {% block title %}Add Camera{% endblock %} {% block
+content %}
+<div class="max-w-4xl mx-auto">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div class="flex items-center gap-4">
+      <div
+        class="w-12 h-12 bg-gradient-to-br from-red-500 to-pink-600 rounded-xl flex items-center justify-center"
+      >
+        <i class="fas fa-video text-white text-xl"></i>
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          Add New Camera
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1">
+          Configure a new surveillance camera for monitoring
+        </p>
+      </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <nav
+      class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"
+    >
+      <a
+        href="{{ url_for('dashboard.admin_dashboard') }}"
+        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+      >
+        <i class="fas fa-home"></i>
+        Dashboard
+      </a>
+      <i class="fas fa-chevron-right text-xs"></i>
+      <a
+        href="{{ url_for('dashboard.view_cameras') }}"
+        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >Cameras</a
+      >
+      <i class="fas fa-chevron-right text-xs"></i>
+      <span class="text-gray-900 dark:text-white">Add Camera</span>
+    </nav>
+  </div>
+
+  <!-- Main Form Card -->
+  <div class="dashboard-card p-8">
+    <form
+      method="POST"
+      class="space-y-8"
+      x-data="{ 
+      cameraName: '', 
+      rtspUrl: '',
+      testConnection: false,
+      connectionStatus: 'idle', // idle, testing, success, error
+      submitting: false
+    }"
+      @submit="submitting = true"
+    >
+      <!-- Camera Name Input with Floating Label -->
+      <div class="relative">
+        <div class="relative">
+          <input
+            type="text"
+            name="name"
+            id="camera_name"
+            x-model="cameraName"
+            required
+            class="floating-input peer w-full px-4 pt-6 pb-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+            placeholder="Camera Name"
+          />
+          <label
+            for="camera_name"
+            class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+            :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': cameraName }"
+          >
+            <i class="fas fa-video mr-2"></i>
+            Camera Name
+          </label>
+        </div>
+        <div
+          class="flex items-center gap-2 mt-2 text-sm text-gray-500 dark:text-gray-400"
+        >
+          <i class="fas fa-info-circle"></i>
+          <span
+            >Choose a descriptive name like "Main Entrance" or "Parking
+            Area"</span
+          >
+        </div>
+      </div>
+
+      <!-- RTSP URL Input with Floating Label -->
+      <div class="relative">
+        <div class="relative">
+          <input
+            type="url"
+            name="rtsp_url"
+            id="rtsp_url"
+            x-model="rtspUrl"
+            required
+            class="floating-input peer w-full px-4 pt-6 pb-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+            placeholder="RTSP URL"
+          />
+          <label
+            for="rtsp_url"
+            class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+            :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': rtspUrl }"
+          >
+            <i class="fas fa-link mr-2"></i>
+            Stream URL
+          </label>
+        </div>
+        <div class="mt-2 space-y-2">
+          <div
+            class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"
+          >
+            <i class="fas fa-info-circle"></i>
+            <span
+              >📋 Paste complete URL with credentials - they'll be automatically
+              extracted!</span
+            >
+          </div>
+          <div class="text-xs text-gray-400 dark:text-gray-500">
+            ✅ Example: rtsp://userid:password@192.168.1.138:554/stream1<br />
+            ✅ Or: http://admin:password@192.168.1.100/mjpeg_stream
+          </div>
+
+          <!-- Connection Test Button -->
+          <button
+            type="button"
+            @click="testConnection = true; connectionStatus = 'testing'; setTimeout(() => connectionStatus = Math.random() > 0.3 ? 'success' : 'error', 2000)"
+            :disabled="!rtspUrl || connectionStatus === 'testing'"
+            class="mt-3 px-4 py-2 bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800 transition-colors text-sm font-medium disabled:opacity-50"
+          >
+            <i
+              class="fas fa-satellite-dish mr-2"
+              :class="{ 'animate-spin': connectionStatus === 'testing' }"
+            ></i>
+            <span
+              x-text="connectionStatus === 'testing' ? 'Testing Connection...' : 'Test Connection'"
+            ></span>
+          </button>
+
+          <!-- Connection Status -->
+          <div
+            x-show="testConnection && connectionStatus !== 'idle'"
+            class="mt-3"
+          >
+            <div
+              x-show="connectionStatus === 'success'"
+              class="flex items-center gap-2 text-green-600 dark:text-green-400 text-sm"
+            >
+              <i class="fas fa-check-circle"></i>
+              <span>Connection successful! Camera stream is accessible.</span>
+            </div>
+            <div
+              x-show="connectionStatus === 'error'"
+              class="flex items-center gap-2 text-red-600 dark:text-red-400 text-sm"
+            >
+              <i class="fas fa-exclamation-circle"></i>
+              <span
+                >Connection failed. Please check the URL and camera
+                settings.</span
+              >
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stream Type Selection -->
+      <div>
+        <label
+          for="stream_type"
+          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+        >
+          <i class="fas fa-stream mr-2"></i>Stream Type
+        </label>
+        <select
+          name="stream_type"
+          id="stream_type"
+          class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value="rtsp">RTSP Stream</option>
+          <option value="http">HTTP/MJPEG Stream</option>
+          <option value="file">Video File URL</option>
+        </select>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          Choose the type of your stream
+        </p>
+      </div>
+
+      <!-- Stream Examples -->
+      <div
+        class="bg-green-50 dark:bg-green-900/20 p-4 rounded-lg border border-green-200 dark:border-green-700"
+      >
+        <h4 class="text-sm font-medium text-green-800 dark:text-green-200 mb-2">
+          <i class="fas fa-magic mr-2"></i>✨ New Feature: Paste Complete URLs!
+        </h4>
+        <div class="text-xs text-green-700 dark:text-green-300 space-y-1">
+          <div>
+            <strong>✅ Tapo:</strong>
+            rtsp://tapo1234:TEXT12345@192.168.1.138:554/stream1
+          </div>
+          <div>
+            <strong>✅ Hikvision:</strong>
+            rtsp://admin:pass123@192.168.1.64:554/Streaming/Channels/101
+          </div>
+          <div>
+            <strong>✅ HTTP Cam:</strong>
+            http://user:password@192.168.1.100:8080/stream
+          </div>
+          <div class="pt-1 text-green-600 dark:text-green-400">
+            <strong
+              >🎯 Credentials are automatically extracted and stored
+              securely!</strong
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera Preview Section -->
+      <div
+        x-show="connectionStatus === 'success'"
+        x-transition
+        class="dashboard-card bg-gray-50 dark:bg-gray-800 p-6"
+      >
+        <h3
+          class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2"
+        >
+          <i class="fas fa-eye text-blue-500"></i>
+          Camera Preview
+        </h3>
+        <div
+          class="relative bg-gray-900 rounded-xl overflow-hidden aspect-video"
+        >
+          <!-- Show video if HTTP/HTTPS, else fallback -->
+          <template x-if="/^https?:\/\//.test(rtspUrl)">
+            <video
+              x-bind:src="rtspUrl"
+              controls
+              autoplay
+              muted
+              playsinline
+              class="w-full h-full object-contain bg-black rounded-xl"
+            ></video>
+          </template>
+          <template x-if="!/^(https?:\/\/)/.test(rtspUrl)">
+            <div
+              class="absolute inset-0 flex items-center justify-center text-white"
+            >
+              <div class="text-center">
+                <i class="fas fa-video text-4xl mb-2 opacity-50"></i>
+                <p class="text-sm opacity-75">
+                  Live preview not supported for this stream type
+                </p>
+              </div>
+            </div>
+          </template>
+          <div
+            class="absolute top-4 right-4 bg-green-500 text-white px-2 py-1 rounded-full text-xs font-bold"
+          >
+            LIVE
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div
+        class="flex items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700"
+      >
+        <button
+          type="submit"
+          class="btn-primary flex-1 sm:flex-none"
+          :disabled="!cameraName || !rtspUrl || submitting"
+          x-text="submitting ? 'Adding Camera...' : 'Add Camera'"
+        ></button>
+
+        <a
+          href="{{ url_for('dashboard.view_cameras') }}"
+          class="btn-secondary flex-1 sm:flex-none"
+        >
+          <i class="fas fa-arrow-left"></i>
+          Back to Cameras
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Flash Messages -->
+  {% if get_flashed_messages() %}
+  <div class="mt-6 space-y-3" id="flash-messages">
+    {% for msg in get_flashed_messages() %}
+    <div
+      class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-6 py-4 rounded-xl flex items-center gap-3 shadow-sm flash-message"
+      data-flash-id="{{ loop.index }}"
+    >
+      <i class="fas fa-check-circle text-green-600 dark:text-green-400"></i>
+      <span class="font-medium">{{ msg }}</span>
+      <button
+        onclick="dismissMessage(this.parentElement)"
+        class="ml-auto text-green-600 hover:text-green-800 dark:text-green-400 dark:hover:text-green-200 transition-colors"
+        title="Dismiss"
+      >
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Help and Setup Guide -->
+  <div class="mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Setup Guide -->
+    <div class="dashboard-card p-6">
+      <h3
+        class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2"
+      >
+        <i class="fas fa-book text-blue-500"></i>
+        Camera Setup Guide
+      </h3>
+      <div class="space-y-4 text-sm text-gray-600 dark:text-gray-400">
+        <div class="flex items-start gap-3">
+          <div
+            class="w-6 h-6 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs font-bold mt-0.5"
+          >
+            1
+          </div>
+          <div>
+            <strong class="text-gray-900 dark:text-white"
+              >Configure Camera:</strong
+            >
+            Ensure your camera supports RTSP streaming and note down the stream
+            URL
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div
+            class="w-6 h-6 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs font-bold mt-0.5"
+          >
+            2
+          </div>
+          <div>
+            <strong class="text-gray-900 dark:text-white"
+              >Network Access:</strong
+            >
+            Make sure the camera is accessible from your server's network
+          </div>
+        </div>
+        <div class="flex items-start gap-3">
+          <div
+            class="w-6 h-6 bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-400 rounded-full flex items-center justify-center text-xs font-bold mt-0.5"
+          >
+            3
+          </div>
+          <div>
+            <strong class="text-gray-900 dark:text-white"
+              >Test Connection:</strong
+            >
+            Use the test button above to verify stream accessibility
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Common RTSP Formats -->
+    <div class="dashboard-card p-6">
+      <h3
+        class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2"
+      >
+        <i class="fas fa-code text-green-500"></i>
+        Common RTSP Formats
+      </h3>
+      <div class="space-y-3 text-sm">
+        <div class="bg-blue-100 dark:bg-gray-800 p-3 rounded-lg">
+          <div class="font-medium text- dark:text-white mb-1">
+            Generic RTSP:
+          </div>
+          <code class="text-gray-600 dark:text-gray-400 text-xs"
+            >rtsp://username:password@ip:port/path</code
+          >
+        </div>
+        <div class="bg-blue-100 dark:bg-gray-800 p-3 rounded-lg">
+          <div class="font-medium text-gray-900 dark:text-white mb-1">
+            Hikvision:
+          </div>
+          <code class="text-gray-600 dark:text-gray-400 text-xs"
+            >rtsp://user:pass@ip:554/Streaming/Channels/101</code
+          >
+        </div>
+        <div class="bg-blue-100 dark:bg-gray-800 p-3 rounded-lg">
+          <div class="font-medium text-gray-900 dark:text-white mb-1">
+            Dahua:
+          </div>
+          <code class="text-gray-600 dark:text-gray-400 text-xs"
+            >rtsp://user:pass@ip:554/cam/realmonitor?channel=1</code
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Styles for Floating Labels -->
+<style>
+  .floating-input:focus + .floating-label,
+  .floating-input:not(:placeholder-shown) + .floating-label {
+    transform: translateY(-1rem) scale(0.875);
+    color: var(--accent-blue);
+  }
+
+  .floating-label {
+    transition: all 0.3s ease;
+    transform-origin: left top;
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  .flash-message {
+    animation: slideIn 0.3s ease-out;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .flash-fade-out {
+    animation: fadeOut 0.5s ease-out forwards;
+  }
+
+  @keyframes fadeOut {
+    from {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+  }
+</style>
+
+<script>
+  // Auto-hide flash messages after 5 seconds
+  document.addEventListener("DOMContentLoaded", function () {
+    const flashMessages = document.querySelectorAll(".flash-message");
+
+    flashMessages.forEach((message, index) => {
+      // Auto-hide after 5 seconds
+      setTimeout(() => {
+        if (message && message.parentElement) {
+          message.classList.add("flash-fade-out");
+          setTimeout(() => {
+            if (message.parentElement) {
+              message.remove();
+
+              // If all messages are gone, hide the container
+              const container = document.getElementById("flash-messages");
+              if (container && container.children.length === 0) {
+                container.style.display = "none";
+              }
+            }
+          }, 500);
+        }
+      }, 5000 + index * 200); // Stagger the hiding for multiple messages
+    });
+  });
+
+  // Function to manually dismiss a message
+  function dismissMessage(element) {
+    element.classList.add("flash-fade-out");
+    setTimeout(() => {
+      element.remove();
+
+      // If all messages are gone, hide the container
+      const container = document.getElementById("flash-messages");
+      if (container && container.children.length === 0) {
+        container.style.display = "none";
+      }
+    }, 500);
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,910 @@
+{% extends "base.html" %}
+{% block title %}Motion Detection Hub{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+  <div class="container mx-auto px-6 py-8">
+    
+    <!-- Header with Navigation Pills -->
+    <div class="flex items-center justify-between mb-8">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
+          <i class="fas fa-eye text-white text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold text-gray-900">Motion Detection Hub</h1>
+          <p class="text-gray-600">Configure intelligent motion detection settings</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-3">
+        <a href="{{ url_for('dashboard.client_dashboard') }}" 
+           class="flex items-center gap-2 px-4 py-2 bg-white text-gray-700 rounded-xl shadow-sm border border-gray-200 hover:shadow-md transition-all">
+          <i class="fas fa-arrow-left text-sm"></i>
+          <span>Back to Dashboard</span>
+        </a>
+        <a href="{{ url_for('dashboard.motion_alerts') }}" 
+           class="flex items-center gap-2 px-4 py-2 bg-red-500 text-white rounded-xl shadow-sm hover:bg-red-600 transition-all">
+          <i class="fas fa-bell text-sm"></i>
+          <span>Motion Alerts</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Camera Selection Grid -->
+    <div class="mb-8">
+      <h2 class="text-lg font-semibold text-gray-900 mb-4">Select Camera</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {% for camera in cameras %}
+        <div class="camera-card bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md cursor-pointer transition-all duration-200 hover:scale-[1.02]"
+             data-camera-id="{{ camera.id }}" data-camera-name="{{ camera.name }}" onclick="selectCamera({{ camera.id }}, '{{ camera.name }}')">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-video text-purple-600"></i>
+              </div>
+              <div>
+                <h3 class="font-semibold text-gray-900">{{ camera.name }}</h3>
+                <p class="text-sm text-gray-500">Camera {{ camera.id }}</p>
+              </div>
+            </div>
+            <div id="status-{{ camera.id }}" class="w-3 h-3 bg-gray-300 rounded-full"></div>
+          </div>
+          
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-600">Motion Detection</span>
+              <span id="motion-status-{{ camera.id }}" class="font-medium text-gray-900">Checking...</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-gray-600">Alerts Today</span>
+              <span id="alerts-count-{{ camera.id }}" class="font-medium text-blue-600">-</span>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Selected Camera Control Panel -->
+    <div id="controlPanel" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Configuration Card -->
+        <div class="bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 bg-green-100 rounded-xl flex items-center justify-center">
+              <i class="fas fa-cog text-green-600"></i>
+            </div>
+            <div>
+              <h2 class="text-xl font-semibold text-gray-900">Detection Settings</h2>
+              <p class="text-gray-600" id="selectedCameraInfo">Configure motion detection</p>
+            </div>
+          </div>
+
+          <!-- Motion Detection Toggle -->
+          <div class="mb-6 p-4 bg-gray-50 rounded-xl">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="font-medium text-gray-900">Motion Detection</h3>
+                <p class="text-sm text-gray-600">Enable AI-powered motion analysis</p>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="motionToggle" class="sr-only peer">
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-green-500"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Sensitivity Selection -->
+          <div class="mb-6">
+            <h3 class="font-medium text-gray-900 mb-4">Detection Sensitivity</h3>
+            <div class="space-y-3">
+              <div class="sensitivity-option p-4 rounded-xl border border-gray-200 cursor-pointer hover:border-blue-300 transition-all" 
+                   data-sensitivity="high" onclick="setSensitivity('high')">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 bg-red-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-search-plus text-red-600 text-sm"></i>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-medium text-gray-900">Ultra Sensitive</h4>
+                    <p class="text-sm text-gray-600">Detects far-away objects and subtle movements</p>
+                  </div>
+                  <div class="sensitivity-indicator w-4 h-4 border-2 border-gray-300 rounded-full"></div>
+                </div>
+              </div>
+
+              <div class="sensitivity-option p-4 rounded-xl border border-gray-200 cursor-pointer hover:border-blue-300 transition-all" 
+                   data-sensitivity="medium" onclick="setSensitivity('medium')">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-balance-scale text-blue-600 text-sm"></i>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-medium text-gray-900">Balanced Detection</h4>
+                    <p class="text-sm text-gray-600">Optimal balance between accuracy and sensitivity</p>
+                  </div>
+                  <div class="sensitivity-indicator w-4 h-4 border-2 border-gray-300 rounded-full"></div>
+                </div>
+              </div>
+
+              <div class="sensitivity-option p-4 rounded-xl border border-gray-200 cursor-pointer hover:border-blue-300 transition-all" 
+                   data-sensitivity="low" onclick="setSensitivity('low')">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-shield-alt text-green-600 text-sm"></i>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-medium text-gray-900">Conservative Mode</h4>
+                    <p class="text-sm text-gray-600">Only major movements to reduce false alerts</p>
+                  </div>
+                  <div class="sensitivity-indicator w-4 h-4 border-2 border-gray-300 rounded-full"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Threshold -->
+          <div class="mb-6">
+            <h3 class="font-medium text-gray-900 mb-3">Fine-tune Sensitivity</h3>
+            <div class="p-4 bg-gray-50 rounded-xl">
+              <div class="flex items-center gap-3 mb-2">
+                <span class="text-sm text-gray-600 min-w-[70px]">Threshold:</span>
+                <input type="range" id="thresholdSlider" min="100" max="10000" step="100" value="1500"
+                       class="flex-1 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
+                <span id="thresholdValue" class="text-sm font-medium text-gray-900 min-w-[60px]">1500</span>
+              </div>
+              <p class="text-xs text-gray-500">Lower values = more sensitive to small movements</p>
+            </div>
+          </div>
+
+          <!-- Apply Button -->
+          <button id="applySettings" 
+                  class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 px-4 rounded-xl transition-all font-medium">
+            <i class="fas fa-save mr-2"></i>Apply Settings
+          </button>
+        </div>
+
+        <!-- Live Preview Card -->
+        <div class="space-y-6">
+          
+          <!-- Live Feed -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 bg-purple-100 rounded-xl flex items-center justify-center">
+                <i class="fas fa-video text-purple-600"></i>
+              </div>
+              <div>
+                <h2 class="text-xl font-semibold text-gray-900">Live Feed</h2>
+                <p class="text-gray-600">Real-time motion detection</p>
+              </div>
+            </div>
+            
+            <div class="bg-black rounded-xl overflow-hidden">
+              <img id="motionPreviewImage" 
+                   src="/static/images/stream_error.png" 
+                   alt="Motion Preview" 
+                   class="w-full h-48 object-cover">
+            </div>
+          </div>
+
+          <!-- Analytics -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Analytics</h2>
+            
+            <div class="grid grid-cols-2 gap-4">
+              <div class="p-3 bg-blue-50 rounded-xl">
+                <p class="text-xs text-gray-600 uppercase tracking-wide mb-1">Motion Status</p>
+                <p id="liveMotionStatus" class="font-semibold text-gray-900">Monitoring</p>
+              </div>
+              <div class="p-3 bg-green-50 rounded-xl">
+                <p class="text-xs text-gray-600 uppercase tracking-wide mb-1">Detection Areas</p>
+                <p id="liveMotionAreas" class="font-semibold text-gray-900">0</p>
+              </div>
+              <div class="p-3 bg-purple-50 rounded-xl">
+                <p class="text-xs text-gray-600 uppercase tracking-wide mb-1">Detection Type</p>
+                <p id="liveMotionType" class="font-semibold text-gray-900">-</p>
+              </div>
+              <div class="p-3 bg-orange-50 rounded-xl">
+                <p class="text-xs text-gray-600 uppercase tracking-wide mb-1">Last Alert</p>
+                <p id="liveLastAlert" class="font-semibold text-gray-900">None</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Events -->
+          <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-xl font-semibold text-gray-900">Recent Events</h2>
+              <button onclick="loadRecentEvents()" class="text-blue-500 hover:text-blue-600">
+                <i class="fas fa-refresh"></i>
+              </button>
+            </div>
+            
+            <div id="eventsList" class="space-y-3 max-h-48 overflow-y-auto">
+              <div class="text-center py-6 text-gray-500">
+                <i class="fas fa-search text-xl mb-2"></i>
+                <p class="text-sm">Select a camera to view events</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- No Camera Selected State -->
+    <div id="noCameraState" class="text-center py-16">
+      <div class="w-20 h-20 bg-gray-100 rounded-2xl mx-auto mb-4 flex items-center justify-center">
+        <i class="fas fa-video-slash text-2xl text-gray-400"></i>
+      </div>
+      <h3 class="text-xl font-semibold text-gray-900 mb-2">Select a Camera</h3>
+      <p class="text-gray-600">Choose a camera above to configure motion detection settings</p>
+    </div>
+  </div>
+</div>
+
+<style>
+.camera-card.selected {
+  border-color: #3b82f6;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+}
+
+.camera-card.selected #status-indicator {
+  background-color: #10b981;
+}
+
+.sensitivity-option.active {
+  border-color: #3b82f6;
+  background-color: #eff6ff;
+}
+
+.sensitivity-option.active .sensitivity-indicator {
+  border-color: #3b82f6;
+  background-color: #3b82f6;
+}
+
+.sensitivity-option.active .sensitivity-indicator::after {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  background-color: white;
+  border-radius: 50%;
+  margin: 1px auto;
+}
+
+#thresholdSlider::-webkit-slider-thumb {
+  appearance: none;
+  height: 20px;
+  width: 20px;
+  background: #3b82f6;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+#thresholdSlider::-moz-range-thumb {
+  height: 20px;
+  width: 20px;
+  background: #3b82f6;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+}
+</style>
+
+<script>
+let selectedCameraId = null;
+let selectedCameraName = '';
+let motionStatusInterval = null;
+let currentSensitivity = 'medium';
+
+document.addEventListener('DOMContentLoaded', function() {
+  setupEventListeners();
+  loadAllCameraStatuses();
+});
+
+function setupEventListeners() {
+  document.getElementById('motionToggle').addEventListener('change', onMotionToggle);
+  document.getElementById('thresholdSlider').addEventListener('input', onThresholdChange);
+  document.getElementById('applySettings').addEventListener('click', applySettings);
+}
+
+function selectCamera(cameraId, cameraName) {
+  selectedCameraId = cameraId;
+  selectedCameraName = cameraName;
+  
+  // Update UI
+  document.querySelectorAll('.camera-card').forEach(card => {
+    card.classList.remove('selected');
+  });
+  document.querySelector(`[data-camera-id="${cameraId}"]`).classList.add('selected');
+  
+  // Update selected camera info
+  document.getElementById('selectedCameraInfo').textContent = `Configure ${cameraName}`;
+  
+  // Show control panel and hide no camera state
+  document.getElementById('controlPanel').classList.remove('hidden');
+  document.getElementById('noCameraState').classList.add('hidden');
+  
+  // Load camera status and start monitoring
+  loadCameraStatus();
+  startMotionStatusUpdates();
+  loadRecentEvents();
+  
+  // Start live preview
+  document.getElementById('motionPreviewImage').src = `/video_feed/${cameraId}`;
+}
+
+function loadAllCameraStatuses() {
+  const cameras = document.querySelectorAll('.camera-card');
+  cameras.forEach(card => {
+    const cameraId = card.dataset.cameraId;
+    loadCameraStatusForCard(cameraId);
+  });
+}
+
+function loadCameraStatusForCard(cameraId) {
+  fetch(`/motion_status/${cameraId}`)
+    .then(response => response.json())
+    .then(data => {
+      const status = data.motion_status;
+      
+      // Update status indicator
+      const statusIndicator = document.getElementById(`status-${cameraId}`);
+      const motionStatus = document.getElementById(`motion-status-${cameraId}`);
+      const alertsCount = document.getElementById(`alerts-count-${cameraId}`);
+      
+      if (status.detection_enabled) {
+        statusIndicator.className = 'w-3 h-3 bg-green-400 rounded-full';
+        motionStatus.textContent = 'Enabled';
+      } else {
+        statusIndicator.className = 'w-3 h-3 bg-gray-300 rounded-full';
+        motionStatus.textContent = 'Disabled';
+      }
+      
+      alertsCount.textContent = status.significant_events_count || 0;
+    })
+    .catch(error => {
+      console.error(`Error loading status for camera ${cameraId}:`, error);
+    });
+}
+
+function loadCameraStatus() {
+  if (!selectedCameraId) return;
+  
+  fetch(`/motion_status/${selectedCameraId}`)
+    .then(response => response.json())
+    .then(data => {
+      const status = data.motion_status;
+      
+      // Update controls
+      document.getElementById('motionToggle').checked = status.detection_enabled;
+      document.getElementById('thresholdSlider').value = status.motion_threshold || 1500;
+      document.getElementById('thresholdValue').textContent = status.motion_threshold || 1500;
+      
+      // Update sensitivity selection
+      const sensitivity = status.motion_sensitivity || 'medium';
+      setSensitivity(sensitivity);
+    })
+    .catch(error => {
+      console.error('Error loading camera status:', error);
+    });
+}
+
+function setSensitivity(sensitivity) {
+  currentSensitivity = sensitivity;
+  
+  // Update UI
+  document.querySelectorAll('.sensitivity-option').forEach(option => {
+    option.classList.remove('active');
+  });
+  document.querySelector(`[data-sensitivity="${sensitivity}"]`).classList.add('active');
+  
+  // Update threshold based on sensitivity
+  const thresholds = { high: 500, medium: 1500, low: 3000 };
+  document.getElementById('thresholdSlider').value = thresholds[sensitivity];
+  document.getElementById('thresholdValue').textContent = thresholds[sensitivity];
+}
+
+function onMotionToggle() {
+  if (!selectedCameraId) return;
+  
+  const enabled = document.getElementById('motionToggle').checked;
+  
+  fetch(`/toggle_motion/${selectedCameraId}?enable=${enabled}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.error) {
+        showNotification('Error: ' + data.error, 'error');
+        document.getElementById('motionToggle').checked = !enabled;
+      } else {
+        showNotification(`Motion detection ${enabled ? 'enabled' : 'disabled'} for ${selectedCameraName}`, 'success');
+        loadCameraStatusForCard(selectedCameraId);
+      }
+    })
+    .catch(error => {
+      console.error('Error toggling motion detection:', error);
+      document.getElementById('motionToggle').checked = !enabled;
+    });
+}
+
+function onThresholdChange() {
+  const value = document.getElementById('thresholdSlider').value;
+  document.getElementById('thresholdValue').textContent = value;
+}
+
+function applySettings() {
+  if (!selectedCameraId) return;
+  
+  const threshold = document.getElementById('thresholdSlider').value;
+  
+  const promises = [];
+  
+  // Apply threshold
+  promises.push(
+    fetch(`/set_motion_threshold/${selectedCameraId}?threshold=${threshold}`)
+      .then(response => response.json())
+  );
+  
+  // Apply sensitivity
+  promises.push(
+    fetch(`/set_motion_sensitivity/${selectedCameraId}?sensitivity=${currentSensitivity}`)
+      .then(response => response.json())
+  );
+  
+  Promise.all(promises)
+    .then(results => {
+      const errors = results.filter(r => r.error);
+      if (errors.length > 0) {
+        showNotification('Some settings could not be applied: ' + errors.map(e => e.error).join(', '), 'error');
+      } else {
+        showNotification('Motion detection settings applied successfully!', 'success');
+        loadCameraStatus();
+        loadCameraStatusForCard(selectedCameraId);
+      }
+    })
+    .catch(error => {
+      console.error('Error applying settings:', error);
+      showNotification('Error applying settings. Please try again.', 'error');
+    });
+}
+
+function startMotionStatusUpdates() {
+  if (motionStatusInterval) {
+    clearInterval(motionStatusInterval);
+  }
+  motionStatusInterval = setInterval(updateMotionStatus, 2000);
+}
+
+function updateMotionStatus() {
+  if (!selectedCameraId) return;
+  
+  fetch(`/motion_status/${selectedCameraId}`)
+    .then(response => response.json())
+    .then(data => {
+      const status = data.motion_status;
+      
+      // Update live status indicators
+      document.getElementById('liveMotionStatus').textContent = status.motion_detected ? 'MOTION DETECTED!' : 'Monitoring';
+      document.getElementById('liveMotionAreas').textContent = status.recent_events_count || 0;
+      document.getElementById('liveMotionType').textContent = status.motion_detected ? 'Active' : 'Standby';
+      
+      if (status.latest_snapshot) {
+        document.getElementById('liveLastAlert').textContent = 'Recent';
+      } else {
+        document.getElementById('liveLastAlert').textContent = 'None';
+      }
+    })
+    .catch(error => {
+      console.error('Error updating motion status:', error);
+    });
+}
+
+function loadRecentEvents() {
+  if (!selectedCameraId) return;
+  
+  fetch(`/get_motion_alerts/${selectedCameraId}?limit=5`)
+    .then(response => response.json())
+    .then(data => {
+      const eventsList = document.getElementById('eventsList');
+      
+      if (data.alerts && data.alerts.length > 0) {
+        const eventsHtml = data.alerts.map(alert => `
+          <div class="p-3 bg-gray-50 rounded-xl">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <div class="w-2 h-2 bg-red-400 rounded-full"></div>
+                <div>
+                  <p class="font-medium text-gray-900 text-sm">${alert.detection_type} Motion</p>
+                  <p class="text-xs text-gray-600">${formatDateTime(alert.timestamp)}</p>
+                </div>
+              </div>
+              ${alert.snapshot ? `
+                <button onclick="viewSnapshot('${alert.snapshot}')" 
+                        class="text-blue-500 hover:text-blue-600 text-xs">
+                  <i class="fas fa-image"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `).join('');
+        
+        eventsList.innerHTML = eventsHtml;
+      } else {
+        eventsList.innerHTML = `
+          <div class="text-center py-6 text-gray-500">
+            <i class="fas fa-search text-xl mb-2"></i>
+            <p class="text-sm">No recent events</p>
+          </div>
+        `;
+      }
+    })
+    .catch(error => {
+      console.error('Error loading recent events:', error);
+    });
+}
+
+function formatDateTime(timestamp) {
+  return new Date(timestamp * 1000).toLocaleString();
+}
+
+function viewSnapshot(filename) {
+  window.open(`/motion_snapshot/${filename}`, '_blank');
+}
+
+function showNotification(message, type = 'info') {
+  const notification = document.createElement('div');
+  const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+  
+  notification.className = `fixed top-4 right-4 z-50 ${bgColor} text-white p-4 rounded-xl shadow-lg transform transition-all duration-300 translate-x-full max-w-sm`;
+  
+  notification.innerHTML = `
+    <div class="flex items-start gap-3">
+      <i class="fas fa-${type === 'success' ? 'check' : type === 'error' ? 'exclamation' : 'info'}-circle text-white text-lg mt-1"></i>
+      <div class="flex-1">
+        <p class="font-medium text-sm">${message}</p>
+      </div>
+      <button onclick="this.parentElement.parentElement.remove()" class="text-white/70 hover:text-white">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  `;
+  
+  document.body.appendChild(notification);
+  
+  setTimeout(() => notification.classList.remove('translate-x-full'), 100);
+  setTimeout(() => {
+    if (notification.parentElement) {
+      notification.classList.add('translate-x-full');
+      setTimeout(() => {
+        if (notification.parentElement) {
+          document.body.removeChild(notification);
+        }
+      }, 300);
+    }
+  }, 4000);
+}
+
+// Cleanup on page unload
+window.addEventListener('beforeunload', function() {
+  if (motionStatusInterval) {
+    clearInterval(motionStatusInterval);
+  }
+});
+</script>
+{% endblock %}
+</style>
+
+    <!-- Motion Detection Control Center -->
+    <div id="controlCenter" class="max-w-6xl mx-auto hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        
+        <!-- Configuration Panel -->
+        <div class="bg-white dark:bg-gray-800/90 backdrop-blur-xl rounded-3xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 p-8">
+          <div class="flex items-center gap-4 mb-8">
+            <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center">
+              <i class="fas fa-sliders-h text-white text-xl"></i>
+            </div>
+            <div>
+              <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Detection Settings</h2>
+              <p class="text-gray-600 dark:text-gray-400" id="selectedCameraName">Configure motion detection parameters</p>
+            </div>
+          </div>
+
+          <!-- Motion Detection Toggle -->
+          <div class="mb-8 p-6 bg-gradient-to-r from-emerald-50 to-blue-50 dark:from-gray-700/50 dark:to-gray-600/50 rounded-2xl border border-emerald-200 dark:border-gray-600">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-4">
+                <div class="w-10 h-10 bg-emerald-500 rounded-lg flex items-center justify-center">
+                  <i class="fas fa-power-off text-white"></i>
+                </div>
+                <div>
+                  <h3 class="font-bold text-gray-900 dark:text-white">Motion Detection</h3>
+                  <p class="text-sm text-gray-600 dark:text-gray-400">Enable AI-powered motion analysis</p>
+                </div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="motionToggle" class="sr-only peer">
+                <div class="w-14 h-7 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 dark:peer-focus:ring-blue-800 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all dark:border-gray-600 peer-checked:bg-emerald-500"></div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Intelligence Level Selector -->
+          <div class="mb-8">
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <i class="fas fa-brain text-purple-500"></i>
+              Detection Intelligence Level
+            </h3>
+            <div class="grid grid-cols-1 gap-4">
+              <div class="sensitivity-option p-4 rounded-xl border-2 cursor-pointer transition-all duration-300" 
+                   data-sensitivity="high" onclick="setSensitivity('high')">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 bg-gradient-to-r from-red-500 to-orange-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-search-plus text-white"></i>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-bold text-gray-900 dark:text-white">Ultra Sensitive</h4>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Detects far-away objects and subtle movements</p>
+                    <div class="flex gap-2 mt-2">
+                      <span class="px-2 py-1 bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-300 text-xs rounded-full">Far Objects</span>
+                      <span class="px-2 py-1 bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 text-xs rounded-full">0.5s Response</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sensitivity-option p-4 rounded-xl border-2 cursor-pointer transition-all duration-300" 
+                   data-sensitivity="medium" onclick="setSensitivity('medium')">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-balance-scale text-white"></i>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-bold text-gray-900 dark:text-white">Balanced Detection</h4>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Optimal balance between accuracy and sensitivity</p>
+                    <div class="flex gap-2 mt-2">
+                      <span class="px-2 py-1 bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 text-xs rounded-full">Recommended</span>
+                      <span class="px-2 py-1 bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 text-xs rounded-full">1.5s Response</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sensitivity-option p-4 rounded-xl border-2 cursor-pointer transition-all duration-300" 
+                   data-sensitivity="low" onclick="setSensitivity('low')">
+                <div class="flex items-center gap-4">
+                  <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-shield-alt text-white"></i>
+                  </div>
+                  <div class="flex-1">
+                    <h4 class="font-bold text-gray-900 dark:text-white">Conservative Mode</h4>
+                    <p class="text-sm text-gray-600 dark:text-gray-400">Only major movements to reduce false alerts</p>
+                    <div class="flex gap-2 mt-2">
+                      <span class="px-2 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 text-xs rounded-full">Low False Positives</span>
+                      <span class="px-2 py-1 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 text-xs rounded-full">2.5s Response</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Custom Threshold Control -->
+          <div class="mb-8">
+            <h3 class="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+              <i class="fas fa-tune text-blue-500"></i>
+              Fine-Tune Sensitivity
+            </h3>
+            <div class="p-6 bg-gray-50 dark:bg-gray-700/50 rounded-2xl">
+              <div class="flex items-center gap-4 mb-4">
+                <span class="text-sm font-medium text-gray-700 dark:text-gray-300 min-w-[100px]">Threshold:</span>
+                <div class="flex-1 relative">
+                  <input type="range" id="thresholdSlider" min="100" max="10000" step="100" value="1500"
+                         class="w-full h-3 bg-gradient-to-r from-blue-200 to-purple-200 dark:from-blue-800 dark:to-purple-800 rounded-lg appearance-none cursor-pointer slider">
+                  <div class="flex justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+                    <span>Ultra Sensitive</span>
+                    <span>Conservative</span>
+                  </div>
+                </div>
+                <span id="thresholdValue" class="min-w-[80px] text-lg font-bold text-blue-600 dark:text-blue-400">1500</span>
+              </div>
+              <p class="text-xs text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800 p-3 rounded-lg">
+                <i class="fas fa-info-circle mr-1"></i>
+                Lower values detect smaller movements. Higher values only detect major motion.
+              </p>
+            </div>
+          </div>
+
+          <!-- Apply Button -->
+          <button id="applySettings" 
+                  class="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white py-4 px-6 rounded-2xl transition-all duration-300 font-bold text-lg shadow-lg hover:shadow-xl transform hover:scale-105">
+            <i class="fas fa-rocket mr-2"></i>Deploy Settings
+          </button>
+        </div>
+
+        <!-- Live Preview & Analytics -->
+        <div class="space-y-8">
+          
+          <!-- Live Motion Feed -->
+          <div class="bg-white dark:bg-gray-800/90 backdrop-blur-xl rounded-3xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 p-8">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-500 rounded-xl flex items-center justify-center">
+                <i class="fas fa-eye text-white text-xl"></i>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Live Motion Feed</h2>
+                <p class="text-gray-600 dark:text-gray-400">Real-time AI detection visualization</p>
+              </div>
+            </div>
+            
+            <div class="relative bg-black rounded-2xl overflow-hidden shadow-inner">
+              <img id="motionPreviewImage" 
+                   src="/static/images/stream_error.png" 
+                   alt="Motion Detection Preview" 
+                   class="w-full h-64 object-cover">
+              <div class="absolute top-4 left-4 bg-black/70 text-white px-3 py-1 rounded-full text-sm font-medium">
+                <span id="liveStatus" class="flex items-center gap-2">
+                  <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+                  LIVE
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-time Analytics -->
+          <div class="bg-white dark:bg-gray-800/90 backdrop-blur-xl rounded-3xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 p-8">
+            <div class="flex items-center gap-4 mb-6">
+              <div class="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-xl flex items-center justify-center">
+                <i class="fas fa-chart-line text-white text-xl"></i>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Analytics Dashboard</h2>
+                <p class="text-gray-600 dark:text-gray-400">Real-time detection metrics</p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="metric-card p-4 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl border border-blue-200 dark:border-blue-800">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 bg-blue-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-crosshairs text-white text-sm"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wide">Motion Status</p>
+                    <p id="liveMotionStatus" class="font-bold text-gray-900 dark:text-white">Monitoring</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="metric-card p-4 bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 bg-emerald-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-expand-alt text-white text-sm"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wide">Detection Areas</p>
+                    <p id="liveMotionAreas" class="font-bold text-gray-900 dark:text-white">0</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="metric-card p-4 bg-gradient-to-br from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-xl border border-purple-200 dark:border-purple-800">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 bg-purple-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-map-marker-alt text-white text-sm"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wide">Detection Type</p>
+                    <p id="liveMotionType" class="font-bold text-gray-900 dark:text-white">-</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="metric-card p-4 bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-xl border border-orange-200 dark:border-orange-800">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-clock text-white text-sm"></i>
+                  </div>
+                  <div>
+                    <p class="text-xs text-gray-600 dark:text-gray-400 uppercase tracking-wide">Last Alert</p>
+                    <p id="liveLastAlert" class="font-bold text-gray-900 dark:text-white">None</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Events -->
+          <div class="bg-white dark:bg-gray-800/90 backdrop-blur-xl rounded-3xl shadow-xl border border-gray-200/50 dark:border-gray-700/50 p-8">
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex items-center gap-4">
+                <div class="w-12 h-12 bg-gradient-to-r from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center">
+                  <i class="fas fa-history text-white text-xl"></i>
+                </div>
+                <div>
+                  <h2 class="text-2xl font-bold text-gray-900 dark:text-white">Recent Events</h2>
+                  <p class="text-gray-600 dark:text-gray-400">Latest motion detections</p>
+                </div>
+              </div>
+              <button onclick="loadRecentEvents()" class="text-blue-600 hover:text-blue-700 dark:text-blue-400">
+                <i class="fas fa-refresh"></i>
+              </button>
+            </div>
+            
+            <div id="eventsList" class="space-y-3 max-h-64 overflow-y-auto">
+              <div class="text-center py-8 text-gray-500 dark:text-gray-400">
+                <i class="fas fa-search text-2xl mb-2"></i>
+                <p>Select a camera to view recent events</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- No Camera Selected State -->
+    <div id="noCameraState" class="max-w-2xl mx-auto text-center py-16">
+      <div class="w-32 h-32 bg-gradient-to-r from-gray-200 to-gray-300 dark:from-gray-700 dark:to-gray-600 rounded-full mx-auto mb-8 flex items-center justify-center">
+        <i class="fas fa-video-slash text-4xl text-gray-400 dark:text-gray-500"></i>
+      </div>
+      <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-4">Select a Camera</h3>
+      <p class="text-gray-600 dark:text-gray-400 text-lg">
+        Choose a camera from above to configure advanced motion detection settings
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+.camera-card:hover {
+  transform: translateY(-2px);
+}
+
+.sensitivity-option {
+  border-color: #e5e7eb;
+}
+
+.sensitivity-option.active {
+  border-color: #3b82f6;
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%);
+}
+
+.sensitivity-option:hover {
+  border-color: #93c5fd;
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  height: 24px;
+  width: 24px;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.slider::-moz-range-thumb {
+  height: 24px;
+  width: 24px;
+  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+.metric-card {
+  transition: all 0.3s ease;
+}
+
+.metric-card:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+</style>
+
+<script>
+{% endblock %}

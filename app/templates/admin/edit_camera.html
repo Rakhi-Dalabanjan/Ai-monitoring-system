@@ -1,0 +1,182 @@
+{% extends 'base.html' %} {% block title %}Edit Camera{% endblock %} {% block
+content %}
+<div class="max-w-4xl mx-auto">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div class="flex items-center gap-4">
+      <div
+        class="w-12 h-12 bg-gradient-to-br from-blue-500 to-cyan-600 rounded-xl flex items-center justify-center"
+      >
+        <i class="fas fa-video text-white text-xl"></i>
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          Edit Camera
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1">
+          Update camera configuration and settings
+        </p>
+      </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <nav
+      class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"
+    >
+      <a
+        href="{{ url_for('dashboard.admin_dashboard') }}"
+        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+      >
+        <i class="fas fa-home"></i>
+        Dashboard
+      </a>
+      <i class="fas fa-chevron-right text-xs"></i>
+      <a
+        href="{{ url_for('dashboard.view_cameras') }}"
+        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >Cameras</a
+      >
+      <i class="fas fa-chevron-right text-xs"></i>
+      <span class="text-gray-900 dark:text-white">Edit Camera</span>
+    </nav>
+  </div>
+
+  <!-- Main Form Card -->
+  <div class="dashboard-card p-8">
+    <form
+      method="POST"
+      class="space-y-8"
+      x-data="{ 
+        name: '{{ camera.name }}', 
+        rtspUrl: '{{ camera.rtsp_url }}',
+        streamType: '{{ camera.stream_type or 'rtsp' }}'
+      }"
+    >
+      <!-- Camera Name Input with Floating Label -->
+      <div class="relative">
+        <div class="relative">
+          <input
+            type="text"
+            name="name"
+            id="name"
+            x-model="name"
+            value="{{ camera.name }}"
+            required
+            class="floating-input peer w-full px-4 pt-6 pb-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+            placeholder="Camera Name"
+          />
+          <label
+            for="name"
+            class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+            :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': name }"
+          >
+            <i class="fas fa-video mr-2"></i>
+            Camera Name
+          </label>
+        </div>
+        <div
+          class="flex items-center gap-2 mt-2 text-sm text-gray-500 dark:text-gray-400"
+        >
+          <i class="fas fa-info-circle"></i>
+          <span>Display name for the camera</span>
+        </div>
+      </div>
+
+      <!-- RTSP URL Input with Floating Label -->
+      <div class="relative">
+        <div class="relative">
+          <input
+            type="url"
+            name="rtsp_url"
+            id="rtsp_url"
+            x-model="rtspUrl"
+            value="{{ camera.rtsp_url }}"
+            required
+            class="floating-input peer w-full px-4 pt-6 pb-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+            placeholder="RTSP URL"
+          />
+          <label
+            for="rtsp_url"
+            class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+            :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': rtspUrl }"
+          >
+            <i class="fas fa-link mr-2"></i>
+            Stream URL
+          </label>
+        </div>
+        <div
+          class="flex items-center gap-2 mt-2 text-sm text-gray-500 dark:text-gray-400"
+        >
+          <i class="fas fa-info-circle"></i>
+          <span
+            >Enter the stream URL for your camera (RTSP, HTTP, or file
+            URL)</span
+          >
+        </div>
+      </div>
+
+      <!-- Stream Type Selection -->
+      <div>
+        <label
+          for="stream_type"
+          class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2"
+        >
+          <i class="fas fa-stream mr-2"></i>Stream Type
+        </label>
+        <select
+          name="stream_type"
+          id="stream_type"
+          x-model="streamType"
+          class="w-full px-4 py-3 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+        >
+          <option value="rtsp" :selected="streamType === 'rtsp'">
+            RTSP Stream
+          </option>
+          <option value="http" :selected="streamType === 'http'">
+            HTTP/MJPEG Stream
+          </option>
+          <option value="file" :selected="streamType === 'file'">
+            Video File URL
+          </option>
+        </select>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">
+          Choose the type of your stream
+        </p>
+      </div>
+
+      <!-- Stream Examples -->
+      <div class="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-lg">
+        <h4 class="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2">
+          <i class="fas fa-lightbulb mr-2"></i>Example URLs:
+        </h4>
+        <div class="text-xs text-blue-700 dark:text-blue-300 space-y-1">
+          <div><strong>RTSP:</strong> rtsp://192.168.1.100:554/stream1</div>
+          <div><strong>HTTP:</strong> http://192.168.1.100:8080/video</div>
+          <div><strong>File:</strong> http://example.com/video.mp4</div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div
+        class="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700"
+      >
+        <a
+          href="{{ url_for('dashboard.view_cameras') }}"
+          class="inline-flex items-center gap-2 px-6 py-3 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-300 font-medium"
+        >
+          <i class="fas fa-arrow-left"></i>
+          Cancel
+        </a>
+
+        <button
+          type="submit"
+          class="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-xl hover:from-blue-700 hover:to-blue-800 focus:ring-4 focus:ring-blue-500/20 transition-all duration-300 font-medium shadow-lg"
+        >
+          <i class="fas fa-save"></i>
+          Update Camera
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

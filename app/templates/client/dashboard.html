@@ -1,0 +1,786 @@
+{% extends 'base.html' %} {% block title %}Client Dashboard{% endblock %} {%
+block content %}
+
+<div
+  class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
+  x-data="{ activeView: 'overview' }"
+>
+  <!-- Dashboard Header -->
+  <div
+    class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4"
+  >
+    <div class="flex items-center gap-4">
+      <div
+        class="w-16 h-16 bg-gradient-to-br from-green-500 to-emerald-600 rounded-2xl flex items-center justify-center shadow-lg"
+      >
+        <i class="fas fa-user-shield text-white text-2xl"></i>
+      </div>
+      <div>
+        <h1
+          class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white"
+        >
+          Client Dashboard
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1 text-sm sm:text-base">
+          Monitor your assigned surveillance areas
+        </p>
+      </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
+      <button
+        @click="activeView = 'overview'"
+        class="flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg transition-all duration-300 text-sm sm:text-base"
+        :class="activeView === 'overview' ? 'bg-green-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'"
+      >
+        <i class="fas fa-chart-bar mr-2"></i>
+        <span class="hidden sm:inline">Overview</span>
+        <span class="sm:hidden">Stats</span>
+      </button>
+      <button
+        @click="activeView = 'streams'"
+        class="flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg transition-all duration-300 text-sm sm:text-base"
+        :class="activeView === 'streams' ? 'bg-green-500 text-white' : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'"
+      >
+        <i class="fas fa-video mr-2"></i>
+        <span class="hidden sm:inline">Live Streams</span>
+        <span class="sm:hidden">Live</span>
+      </button>
+      <a
+        href="{{ url_for('dashboard.motion_alerts') }}"
+        class="flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-lg transition-all duration-300 text-sm sm:text-base bg-red-500 hover:bg-red-600 text-white"
+      >
+        <i class="fas fa-exclamation-triangle mr-2"></i>
+        <span class="hidden sm:inline">Motion Alerts</span>
+        <span class="sm:hidden">Alerts</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Overview Section -->
+  <div
+    x-show="activeView === 'overview'"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 transform scale-95"
+    x-transition:enter-end="opacity-100 transform scale-100"
+  >
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+      <!-- Assigned Sections -->
+      <div class="dashboard-card p-6 relative overflow-hidden">
+        <div
+          class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-green-500/20 to-emerald-500/20 rounded-full -mr-10 -mt-10"
+        ></div>
+        <div class="relative">
+          <div class="flex items-center justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center"
+            >
+              <i class="fas fa-layer-group text-white text-xl"></i>
+            </div>
+            <span
+              class="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full"
+              >Active</span
+            >
+          </div>
+          <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+            {{ sections|length }}
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400 text-sm">
+            Assigned Sections
+          </p>
+          <div class="mt-3 flex items-center text-sm">
+            <i class="fas fa-check-circle text-green-500 mr-1"></i>
+            <span class="text-green-600 dark:text-green-400"
+              >Access granted</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Cameras -->
+      <div class="dashboard-card p-6 relative overflow-hidden">
+        <div
+          class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-blue-500/20 to-indigo-500/20 rounded-full -mr-10 -mt-10"
+        ></div>
+        <div class="relative">
+          <div class="flex items-center justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-blue-500 to-indigo-500 rounded-xl flex items-center justify-center"
+            >
+              <i class="fas fa-video text-white text-xl"></i>
+            </div>
+            <span
+              class="text-xs text-gray-500 dark:text-gray-400 bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-full"
+              >Online</span
+            >
+          </div>
+          <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+            {{ total_cameras }}
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400 text-sm">
+            Available Cameras
+          </p>
+          <div class="mt-3 flex items-center text-sm">
+            <i class="fas fa-signal text-blue-500 mr-1"></i>
+            <span class="text-blue-600 dark:text-blue-400"
+              >All systems online</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <!-- System Status -->
+      <div class="dashboard-card p-6 relative overflow-hidden">
+        <div
+          class="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-full -mr-10 -mt-10"
+        ></div>
+        <div class="relative">
+          <div class="flex items-center justify-between mb-4">
+            <div
+              class="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-xl flex items-center justify-center"
+            >
+              <i class="fas fa-shield-alt text-white text-xl"></i>
+            </div>
+            <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+          </div>
+          <h3 class="text-3xl font-bold text-gray-900 dark:text-white mb-1">
+            100%
+          </h3>
+          <p class="text-gray-600 dark:text-gray-400 text-sm">
+            Security Status
+          </p>
+          <div class="mt-3 flex items-center text-sm">
+            <i class="fas fa-lock text-green-500 mr-1"></i>
+            <span class="text-green-600 dark:text-green-400"
+              >Fully protected</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Assigned Sections Grid -->
+    {% if sections %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {% for section in sections %}
+      <div
+        class="dashboard-card p-6 hover:scale-105 transition-transform duration-300"
+      >
+        <div class="flex items-center justify-between mb-4">
+          <div
+            class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-500 rounded-xl flex items-center justify-center"
+          >
+            <i class="fas fa-map-marker-alt text-white text-xl"></i>
+          </div>
+          <span
+            class="text-xs bg-green-100 dark:bg-green-900 text-green-800 dark:text-green-200 px-2 py-1 rounded"
+            >Active</span
+          >
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+          {{ section.name }}
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">
+          {{ section.cameras|length }} camera{% if section.cameras|length != 1
+          %}s{% endif %} assigned
+        </p>
+        <div class="flex gap-2">
+          <a
+            href="{{ url_for('dashboard.client_streams') }}"
+            class="flex-1 bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors text-center"
+            style="color: black !important"
+          >
+            <i class="fas fa-play mr-1"></i>
+            Watch Streams
+          </a>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="dashboard-card p-8 text-center">
+      <div
+        class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4"
+      >
+        <i class="fas fa-info-circle text-gray-400 text-2xl"></i>
+      </div>
+      <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+        No Sections Assigned
+      </h3>
+      <p class="text-gray-600 dark:text-gray-400">
+        Contact your administrator to get access to surveillance sections.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Live Streams Section -->
+  <div
+    x-show="activeView === 'streams'"
+    x-transition:enter="transition ease-out duration-300"
+    x-transition:enter-start="opacity-0 transform scale-95"
+    x-transition:enter-end="opacity-100 transform scale-100"
+  >
+    <div class="dashboard-card p-6">
+      <!-- Filter Section -->
+      <div class="mb-6 pb-4 border-b border-gray-200 dark:border-gray-700">
+        <div
+          class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+        >
+          <h3
+            class="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2"
+          >
+            <i class="fas fa-filter text-green-500"></i>
+            Filter Streams
+          </h3>
+
+          <!-- Section Filter with Search -->
+          <div
+            class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4 w-full sm:w-auto"
+          >
+            <label
+              for="clientDashboardSectionSearch"
+              class="text-sm font-medium text-gray-900 dark:text-white whitespace-nowrap"
+              >Filter by Section:</label
+            >
+            <div class="relative w-full sm:w-64">
+              <!-- Search Input -->
+              <input
+                type="text"
+                id="clientDashboardSectionSearch"
+                placeholder="Search sections..."
+                class="px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm w-64"
+                autocomplete="off"
+              />
+              <i
+                class="fas fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"
+              ></i>
+
+              <!-- Dropdown -->
+              <div
+                id="clientDashboardSectionDropdown"
+                class="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg z-10 hidden max-h-60 overflow-y-auto"
+              >
+                <div
+                  class="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer text-sm border-b border-gray-200 dark:border-gray-600"
+                  data-section-id="all"
+                  data-section-name="All Sections"
+                >
+                  <i class="fas fa-layer-group text-green-500 mr-2"></i>
+                  All Sections
+                </div>
+                {% for section in sections %}
+                <div
+                  class="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer text-sm text-gray-900 dark:text-white"
+                  data-section-id="{{ section.id }}"
+                  data-section-name="{{ section.name }}"
+                >
+                  <i class="fas fa-map-marker-alt text-green-500 mr-2"></i>
+                  {{ section.name }}
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Title Section -->
+      <div class="flex items-center justify-between mb-6">
+        <h3
+          class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+        >
+          <i class="fas fa-video text-green-500"></i>
+          <span id="stream-title"
+            >My Assigned Streams ({{ total_cameras }} cameras)</span
+          >
+        </h3>
+      </div>
+
+      {% if sections %}
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% for section in sections %} {% for cam in section.cameras %}
+        <div
+          class="camera-card bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700"
+          data-section-id="{{ section.id }}"
+          data-section-name="{{ section.name }}"
+        >
+          <h4
+            class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2"
+          >
+            <i class="fas fa-camera text-green-500 text-xs"></i>
+            {{ cam.name }}
+            <span
+              class="ml-auto text-xs bg-green-100 text-green-800 px-2 py-1 rounded"
+              >LIVE</span
+            >
+          </h4>
+
+          <!-- Video Stream Container -->
+          <div
+            id="stream-container-{{ cam.id }}"
+            class="relative bg-gray-900 rounded-xl overflow-hidden aspect-video"
+          >
+            <!-- Loading Spinner Overlay -->
+            <div
+              id="loading-overlay-{{ cam.id }}"
+              class="absolute inset-0 flex items-center justify-center bg-black/40 z-20"
+            >
+              <svg
+                class="animate-spin h-8 w-8 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                ></path>
+              </svg>
+            </div>
+            <img
+              src="{{ url_for('stream.video_feed', camera_id=cam.id) }}"
+              class="w-full h-full object-cover"
+              alt="Live Stream - {{ cam.name }}"
+              id="stream-img-{{ cam.id }}"
+              onload="hideClientLoadingOverlay({{ cam.id }})"
+              onerror="this.src='{{ url_for('static', filename='images/stream_error.png') }}'; hideClientLoadingOverlay({{ cam.id }})"
+            />
+            <!-- Fullscreen Button Overlay -->
+            <button
+              class="absolute top-2 right-2 bg-black/60 hover:bg-black/80 text-white rounded-full p-2 z-30 focus:outline-none"
+              onclick="toggleFullscreen('stream-container-{{ cam.id }}')"
+              title="Fullscreen"
+              style="transition: background 0.2s"
+            >
+              <i class="fas fa-expand"></i>
+            </button>
+            <!-- Stream Info Overlay -->
+            <div
+              class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded"
+            >
+              {{ cam.name }} - {{ cam.stream_type|upper }}
+            </div>
+
+            <!-- Motion Detection Indicator (Clean) -->
+            <div
+              id="motion-indicator-{{ cam.id }}"
+              class="absolute top-2 right-14 bg-black/80 text-white text-sm px-2 py-1 rounded-full"
+              title="Motion Detection Status"
+            >
+              <i
+                id="motion-icon-{{ cam.id }}"
+                class="fas fa-eye text-gray-400"
+              ></i>
+            </div>
+
+            <!-- Motion Alert Counter -->
+            <div
+              id="motion-counter-{{ cam.id }}"
+              class="absolute top-14 right-14 bg-red-600 text-white text-xs px-2 py-1 rounded-full hidden"
+              title="Motion Alerts Today"
+            >
+              <span id="alert-count-{{ cam.id }}">0</span>
+            </div>
+            >
+          </div>
+        </div>
+        {% endfor %} {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-12">
+        <div
+          class="w-16 h-16 bg-gray-100 dark:bg-gray-800 rounded-full flex items-center justify-center mx-auto mb-4"
+        >
+          <i class="fas fa-video-slash text-gray-400 text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-2">
+          No Cameras Available
+        </h3>
+        <p class="text-gray-600 dark:text-gray-400">
+          No surveillance cameras are assigned to your account.
+        </p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Play video function
+  function playVideo(cameraId) {
+    const video = document.getElementById("video-" + cameraId);
+    const overlay = document.getElementById("play-overlay-" + cameraId);
+
+    if (video) {
+      video.muted = true; // Ensure muted for autoplay
+      video
+        .play()
+        .then(() => {
+          if (overlay) overlay.style.display = "none";
+          console.log("Video playing for camera", cameraId);
+        })
+        .catch((error) => {
+          console.error("Error playing video:", error);
+        });
+    }
+  }
+
+  // Stream control functions for client dashboard
+  function retryClientStream(cameraId) {
+    // Try both ID patterns
+    const video =
+      document.getElementById("video-" + cameraId) ||
+      document.getElementById("stream-img-" + cameraId);
+    const errorOverlay = document.getElementById("error-overlay-" + cameraId);
+
+    if (video) {
+      if (video.tagName === "VIDEO") {
+        video.load(); // Reload video
+        // Hide play overlay and attempt autoplay
+        const playOverlay = document.getElementById("play-overlay-" + cameraId);
+        if (playOverlay) playOverlay.style.display = "none";
+        video.muted = true;
+        video.play().catch((e) => console.log("Autoplay prevented"));
+      } else {
+        video.src = video.src + "?" + new Date().getTime(); // Add cache buster
+      }
+      if (errorOverlay) errorOverlay.classList.add("hidden");
+    }
+  }
+
+  function refreshClientStream(cameraId) {
+    // Try both ID patterns
+    const video =
+      document.getElementById("video-" + cameraId) ||
+      document.getElementById("stream-img-" + cameraId);
+
+    if (video) {
+      if (video.tagName === "VIDEO") {
+        video.currentTime = 0;
+        video.load();
+        // Attempt to restart playback
+        video.muted = true;
+        video.play().catch((e) => console.log("Autoplay prevented"));
+      } else {
+        video.src = video.src.split("?")[0] + "?" + new Date().getTime();
+      }
+    }
+  }
+
+  // Initialize videos when live streams view is activated
+  document.addEventListener("DOMContentLoaded", function () {
+    // Watch for when the streams view becomes active
+    const observer = new MutationObserver(function (mutations) {
+      mutations.forEach(function (mutation) {
+        if (
+          mutation.type === "attributes" &&
+          mutation.attributeName === "style"
+        ) {
+          const target = mutation.target;
+          if (
+            target.getAttribute("x-show") === 'activeView === "streams"' &&
+            !target.style.display.includes("none")
+          ) {
+            // Streams view is now active, initialize videos
+            setTimeout(() => {
+              document.querySelectorAll('[id^="video-"]').forEach((video) => {
+                if (video.tagName === "VIDEO") {
+                  const cameraId = video.id.replace("video-", "");
+                  const overlay = document.getElementById(
+                    "play-overlay-" + cameraId
+                  );
+
+                  // Try to autoplay muted
+                  video.muted = true;
+                  video
+                    .play()
+                    .then(() => {
+                      if (overlay) overlay.style.display = "none";
+                    })
+                    .catch(() => {
+                      // Autoplay failed, show play button
+                      if (overlay) overlay.style.display = "flex";
+                    });
+                }
+              });
+            }, 500);
+          }
+        }
+      });
+    });
+
+    // Observe the streams container
+    const streamsContainer = document.querySelector(
+      "[x-show=\"activeView === 'streams'\"]"
+    );
+    if (streamsContainer) {
+      observer.observe(streamsContainer, { attributes: true });
+    }
+  });
+
+  // Auto-refresh streams every 5 minutes
+  setInterval(() => {
+    // Check both ID patterns for video elements
+    document
+      .querySelectorAll('[id^="video-"], [id^="stream-img-"]')
+      .forEach((element) => {
+        const cameraId = element.id
+          .replace("video-", "")
+          .replace("stream-img-", "");
+        refreshClientStream(cameraId);
+      });
+  }, 300000); // 5 minutes
+
+  // Client Dashboard Section Filter functionality
+  const clientDashboardSectionSearch = document.getElementById(
+    "clientDashboardSectionSearch"
+  );
+  const clientDashboardSectionDropdown = document.getElementById(
+    "clientDashboardSectionDropdown"
+  );
+  let selectedDashboardSectionId = "all";
+
+  if (clientDashboardSectionSearch && clientDashboardSectionDropdown) {
+    // Show/hide dropdown
+    clientDashboardSectionSearch.addEventListener("focus", function () {
+      clientDashboardSectionDropdown.classList.remove("hidden");
+      filterClientDashboardDropdownOptions();
+    });
+
+    // Hide dropdown when clicking outside
+    document.addEventListener("click", function (e) {
+      if (
+        !e.target.closest("#clientDashboardSectionSearch") &&
+        !e.target.closest("#clientDashboardSectionDropdown")
+      ) {
+        clientDashboardSectionDropdown.classList.add("hidden");
+      }
+    });
+
+    // Search filter for dropdown options
+    clientDashboardSectionSearch.addEventListener("input", function () {
+      filterClientDashboardDropdownOptions();
+    });
+
+    function filterClientDashboardDropdownOptions() {
+      const searchTerm = clientDashboardSectionSearch.value.toLowerCase();
+      const options =
+        clientDashboardSectionDropdown.querySelectorAll("[data-section-id]");
+
+      options.forEach((option) => {
+        const sectionName = option.dataset.sectionName.toLowerCase();
+        if (sectionName.includes(searchTerm)) {
+          option.style.display = "";
+        } else {
+          option.style.display = "none";
+        }
+      });
+    }
+
+    // Handle option selection
+    clientDashboardSectionDropdown.addEventListener("click", function (e) {
+      const option = e.target.closest("[data-section-id]");
+      if (option) {
+        selectedDashboardSectionId = option.dataset.sectionId;
+        clientDashboardSectionSearch.value = option.dataset.sectionName;
+        clientDashboardSectionDropdown.classList.add("hidden");
+        filterClientDashboardCameras();
+      }
+    });
+
+    function filterClientDashboardCameras() {
+      const cameraCards = document.querySelectorAll(".camera-card");
+
+      cameraCards.forEach((card) => {
+        if (selectedDashboardSectionId === "all") {
+          // Show all cameras
+          card.style.display = "";
+        } else {
+          // Check if this camera belongs to the selected section
+          const cardSectionId = card.dataset.sectionId;
+          if (cardSectionId === selectedDashboardSectionId) {
+            card.style.display = "";
+          } else {
+            card.style.display = "none";
+          }
+        }
+      });
+
+      // Update visible count
+      const visibleCameras = document.querySelectorAll(
+        '.camera-card:not([style*="display: none"])'
+      );
+      const streamTitle = document.getElementById("stream-title");
+      if (streamTitle) {
+        const totalText =
+          selectedDashboardSectionId === "all"
+            ? `My Assigned Streams (${visibleCameras.length} cameras)`
+            : `${clientDashboardSectionSearch.value} (${visibleCameras.length} cameras)`;
+        streamTitle.textContent = totalText;
+      }
+    }
+  }
+  // Hide loading overlay when stream loads successfully (client dashboard)
+  function hideClientLoadingOverlay(cameraId) {
+    const loadingOverlay = document.getElementById(
+      "loading-overlay-" + cameraId
+    );
+    if (loadingOverlay) {
+      loadingOverlay.style.display = "none";
+    }
+  }
+
+  // Fullscreen toggle for stream containers with icon swap
+  function toggleFullscreen(elementId) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    const icon = element.querySelector(".fa-expand, .fa-compress");
+    if (!document.fullscreenElement) {
+      element.requestFullscreen().then(() => {
+        element.style.position = "fixed";
+        element.style.top = "0";
+        element.style.left = "0";
+        element.style.width = "100vw";
+        element.style.height = "100vh";
+        element.style.zIndex = "9999";
+        element.style.borderRadius = "0";
+        if (icon) {
+          icon.classList.remove("fa-expand");
+          icon.classList.add("fa-compress");
+        }
+      });
+    } else {
+      document.exitFullscreen().then(() => {
+        // Styles and icon will be reset in fullscreenchange event
+      });
+    }
+  }
+
+  // Listen for fullscreen changes to reset styles and icon
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement) {
+      // Reset all stream containers when exiting fullscreen
+      const containers = document.querySelectorAll('[id^="stream-container-"]');
+      containers.forEach((container) => {
+        container.style.position = "";
+        container.style.top = "";
+        container.style.left = "";
+        container.style.width = "";
+        container.style.height = "";
+        container.style.zIndex = "";
+        container.style.borderRadius = "";
+        // Reset icon
+        const icon = container.querySelector(".fa-compress");
+        if (icon) {
+          icon.classList.remove("fa-compress");
+          icon.classList.add("fa-expand");
+        }
+      });
+    }
+  });
+
+  // Motion Detection Functions for Client Dashboard (Simplified)
+  let lastMotionAlerts = {}; // Track last motion alerts for each camera
+
+  function updateClientMotionStatus() {
+    const cameraCards = document.querySelectorAll(".camera-card");
+    cameraCards.forEach((card) => {
+      const streamContainer = card.querySelector('[id^="stream-container-"]');
+      if (streamContainer) {
+        const cameraId = streamContainer.id.replace("stream-container-", "");
+        if (cameraId && !isNaN(cameraId)) {
+          // Get motion status (less frequent updates for dashboard)
+          fetch(`/motion_status/${cameraId}`)
+            .then((response) => response.json())
+            .then((data) => {
+              updateMotionDisplay(cameraId, data);
+            })
+            .catch((error) => {
+              console.log(`Motion status unavailable for camera ${cameraId}`);
+            });
+
+          // Get motion alerts count only
+          fetch(`/motion_alerts/${cameraId}`)
+            .then((response) => response.json())
+            .then((data) => {
+              updateMotionAlertsCount(cameraId, data);
+            })
+            .catch((error) => {
+              console.log(`Motion alerts unavailable for camera ${cameraId}`);
+            });
+        }
+      }
+    });
+  }
+
+  function updateMotionDisplay(cameraId, data) {
+    const motionIcon = document.getElementById(`motion-icon-${cameraId}`);
+
+    if (data.motion_status && motionIcon) {
+      // Update motion detection indicator only
+      if (data.motion_status.detection_enabled) {
+        if (data.motion_status.motion_detected) {
+          motionIcon.className = "fas fa-exclamation-triangle text-red-500";
+          motionIcon.title = "Significant Motion Detected!";
+        } else {
+          motionIcon.className = "fas fa-eye text-green-400";
+          motionIcon.title = "Motion Detection: Active";
+        }
+      } else {
+        motionIcon.className = "fas fa-eye-slash text-gray-400";
+        motionIcon.title = "Motion Detection: Inactive";
+      }
+    }
+  }
+
+  function updateMotionAlertsCount(cameraId, data) {
+    if (data.alerts) {
+      const alertCounter = document.getElementById(
+        `motion-counter-${cameraId}`
+      );
+      const alertCount = document.getElementById(`alert-count-${cameraId}`);
+
+      if (alertCounter && alertCount) {
+        const totalAlerts = data.total_alerts || 0;
+
+        if (totalAlerts > 0) {
+          alertCounter.classList.remove("hidden");
+          alertCount.textContent = totalAlerts;
+
+          // Check for new alerts (subtle notification)
+          const lastCount = lastMotionAlerts[cameraId] || 0;
+          if (totalAlerts > lastCount) {
+            // New alert detected - just animate the counter
+            alertCounter.classList.add("animate-pulse");
+            setTimeout(() => {
+              alertCounter.classList.remove("animate-pulse");
+            }, 3000);
+          }
+
+          lastMotionAlerts[cameraId] = totalAlerts;
+        } else {
+          alertCounter.classList.add("hidden");
+        }
+      }
+    }
+  }
+
+  // Update motion status every 5 seconds for dashboard (minimal impact)
+  setInterval(updateClientMotionStatus, 5000);
+  // Initial motion status update after page load
+  setTimeout(updateClientMotionStatus, 2000);
+</script>
+
+{% endblock %}

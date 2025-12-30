@@ -1,0 +1,389 @@
+{% extends 'base.html' %} {% block title %}Admin Stream Dashboard{% endblock %}
+{% block content %}
+
+<!-- Professional Container -->
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- Page Header -->
+  <div
+    class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-8 gap-4"
+  >
+    <div class="flex items-center gap-4">
+      <div
+        class="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg"
+      >
+        <i class="fas fa-video text-white text-2xl"></i>
+      </div>
+      <div>
+        <h1
+          class="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 dark:text-white"
+        >
+          Live Camera Streams
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1 text-sm sm:text-base">
+          Monitor all camera feeds from admin dashboard
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="dashboard-card p-6 mt-8 mb-8">
+    <h4
+      class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2"
+    >
+      <i class="fas fa-info-circle text-blue-500"></i>
+      System Information
+    </h4>
+    <div class="space-y-2">
+      <p class="text-gray-900 dark:text-white">
+        <span class="font-medium">Total Sections:</span> {{ sections|length }}
+      </p>
+      {% for section in sections %}
+      <p class="text-gray-900 dark:text-white">
+        <span class="font-medium">{{ section.name }}:</span>
+        {{ section.cameras|length }} camera{% if section.cameras|length != 1
+        %}s{% endif %}
+      </p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Grid of All Cameras - 2 per row layout -->
+  <div class="space-y-8">
+    {% set all_cameras = [] %}
+    <!-- Add all cameras from sections -->
+    {% for section in sections %} {% for cam in section.cameras %} {% set _ =
+    all_cameras.append(cam) %} {% endfor %} {% endfor %}
+
+    <!-- Add unassigned cameras -->
+    {% for camera in unassigned_cameras %} {% set _ = all_cameras.append(camera)
+    %} {% endfor %} {% if all_cameras %}
+    <div class="dashboard-card p-6">
+      <div
+        class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-6 gap-4"
+      >
+        <h3
+          class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2"
+        >
+          <i class="fas fa-video text-blue-500"></i>
+          <span class="title-text"
+            >All Live Streams ({{ all_cameras|length }} cameras)</span
+          >
+        </h3>
+
+        <!-- User Filter with Search -->
+        <div
+          class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4"
+        >
+          <label
+            for="userSearch"
+            class="text-sm font-medium text-gray-900 dark:text-white whitespace-nowrap"
+            >Filter by User:</label
+          >
+          <div class="relative w-full sm:w-64">
+            <!-- Search Input -->
+            <input
+              type="text"
+              id="userSearch"
+              placeholder="Search users..."
+              class="px-3 py-2 pr-10 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white text-sm w-64"
+              autocomplete="off"
+            />
+            <i
+              class="fas fa-search absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"
+            ></i>
+
+            <!-- Dropdown -->
+            <div
+              id="userDropdown"
+              class="absolute top-full left-0 right-0 mt-1 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 rounded-lg shadow-lg z-10 hidden max-h-60 overflow-y-auto"
+            >
+              <div
+                class="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer text-sm border-b border-gray-200 dark:border-gray-600"
+                data-user-id="all"
+                data-username="All Users"
+              >
+                <i class="fas fa-users text-blue-500 mr-2"></i>
+                All Users
+              </div>
+              {% for user in users %}
+              <div
+                class="px-3 py-2 hover:bg-gray-100 dark:hover:bg-gray-700 cursor-pointer text-sm text-gray-900 dark:text-white"
+                data-user-id="{{ user.id }}"
+                data-username="{{ user.username }}"
+              >
+                <i class="fas fa-user text-green-500 mr-2"></i>
+                {{ user.username }}
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Responsive video grid - 2 cameras side-by-side -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
+        {% for cam in all_cameras %} {% set camera_user_ids = [] %} {% for
+        section in cam.sections %} {% for user in section.users %} {% if user.id
+        not in camera_user_ids %} {% set _ = camera_user_ids.append(user.id) %}
+        {% endif %} {% endfor %} {% endfor %}
+        <div
+          class="camera-card bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700 relative"
+          id="stream-container-{{ cam.id }}"
+          data-users="{{ camera_user_ids|join(',') }}"
+        >
+          <h4
+            class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2"
+          >
+            <i class="fas fa-camera text-green-500 text-xs"></i>
+            {{ cam.name }}
+            <span
+              class="ml-auto text-xs bg-green-100 text-green-800 px-2 py-1 rounded"
+              >LIVE</span
+            >
+          </h4>
+
+          <!-- Video Stream Container -->
+          <div
+            class="relative bg-gray-900 rounded-xl overflow-hidden aspect-video"
+          >
+            <!-- Loading Spinner Overlay -->
+            <div
+              id="loading-overlay-{{ cam.id }}"
+              class="absolute inset-0 flex items-center justify-center bg-black/40 z-20"
+            >
+              <svg
+                class="animate-spin h-8 w-8 text-white"
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+              >
+                <circle
+                  class="opacity-25"
+                  cx="12"
+                  cy="12"
+                  r="10"
+                  stroke="currentColor"
+                  stroke-width="4"
+                ></circle>
+                <path
+                  class="opacity-75"
+                  fill="currentColor"
+                  d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
+                ></path>
+              </svg>
+            </div>
+            <!-- Always use img tag for all streams (including HTTP/MJPEG) -->
+            <img
+              src="{{ url_for('stream.video_feed', camera_id=cam.id) }}"
+              class="w-full h-full object-cover"
+              alt="Live Stream - {{ cam.name }}"
+              id="stream-img-{{ cam.id }}"
+              onload="hideStreamAllLoadingOverlay({{ cam.id }})"
+              onerror="this.src='{{ url_for('static', filename='images/stream_error.png') }}'; hideStreamAllLoadingOverlay({{ cam.id }})"
+            />
+
+            <!-- Fullscreen Button Overlay -->
+            <button
+              class="absolute top-2 right-2 bg-black/60 hover:bg-black/80 text-white rounded-full p-2 z-30 focus:outline-none"
+              onclick="toggleFullscreen('stream-container-{{ cam.id }}')"
+              title="Fullscreen"
+              style="transition: background 0.2s"
+            >
+              <i class="fas fa-expand"></i>
+            </button>
+
+            <!-- Simple overlay with camera info -->
+            <div
+              class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded"
+            >
+              {{ cam.name }} - {{ cam.stream_type|upper }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Section-wise breakdown (optional, can be hidden) -->
+    {% for section in sections %}
+    <div class="dashboard-card p-6" style="display: none">
+      <h3
+        class="text-xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2"
+      >
+        <i class="fas fa-building text-blue-500"></i>
+        {{ section.name }}
+      </h3>
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {% for cam in section.cameras %}
+        <div
+          class="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-200 dark:border-gray-700"
+        >
+          <h4
+            class="text-sm font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2"
+          >
+            <i class="fas fa-camera text-green-500 text-xs"></i>
+            {{ cam.name }}
+            <span
+              class="ml-auto text-xs bg-green-100 text-green-800 px-2 py-1 rounded"
+              >LIVE</span
+            >
+          </h4>
+          <div class="relative">
+            <img
+              src="{{ url_for('static', filename='images/cctv.png') }}"
+              class="w-full rounded-xl border border-gray-200 dark:border-gray-700 shadow-md aspect-video object-cover"
+              alt="Static Camera - {{ cam.name }}"
+            />
+            <!-- Simple overlay -->
+            <div
+              class="absolute bottom-2 left-2 bg-black/60 text-white text-xs px-2 py-1 rounded"
+            >
+              {{ cam.name }}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Debugging Info -->
+</div>
+
+<script>
+  // Fullscreen toggle for stream containers with icon swap
+  function toggleFullscreen(elementId) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    const icon = element.querySelector(".fa-expand, .fa-compress");
+    if (!document.fullscreenElement) {
+      element.requestFullscreen().then(() => {
+        element.style.position = "fixed";
+        element.style.top = "0";
+        element.style.left = "0";
+        element.style.width = "100vw";
+        element.style.height = "100vh";
+        element.style.zIndex = "9999";
+        element.style.borderRadius = "0";
+        if (icon) {
+          icon.classList.remove("fa-expand");
+          icon.classList.add("fa-compress");
+        }
+      });
+    } else {
+      document.exitFullscreen().then(() => {
+        // Styles and icon will be reset in fullscreenchange event
+      });
+    }
+  }
+
+  // Listen for fullscreen changes to reset styles and icon
+  document.addEventListener("fullscreenchange", function () {
+    if (!document.fullscreenElement) {
+      // Reset all stream containers when exiting fullscreen
+      const containers = document.querySelectorAll('[id^="stream-container-"]');
+      containers.forEach((container) => {
+        container.style.position = "";
+        container.style.top = "";
+        container.style.left = "";
+        container.style.width = "";
+        container.style.height = "";
+        container.style.zIndex = "";
+        container.style.borderRadius = "";
+        // Reset icon
+        const icon = container.querySelector(".fa-compress");
+        if (icon) {
+          icon.classList.remove("fa-compress");
+          icon.classList.add("fa-expand");
+        }
+      });
+    }
+  });
+  // Hide loading overlay when stream loads successfully (stream_all)
+  function hideStreamAllLoadingOverlay(cameraId) {
+    const loadingOverlay = document.getElementById(
+      "loading-overlay-" + cameraId
+    );
+    if (loadingOverlay) {
+      loadingOverlay.style.display = "none";
+    }
+  }
+
+  // Simple time update (non-blocking)
+  setInterval(() => {
+    document.querySelectorAll('[id^="time-"]').forEach((el) => {
+      el.textContent = new Date().toLocaleTimeString();
+    });
+  }, 1000);
+
+  // User filter functionality
+  const userSearch = document.getElementById("userSearch");
+  const userDropdown = document.getElementById("userDropdown");
+  let selectedUserId = "all";
+
+  if (userSearch && userDropdown) {
+    userSearch.addEventListener("focus", function () {
+      userDropdown.classList.remove("hidden");
+      filterDropdownOptions();
+    });
+
+    document.addEventListener("click", function (e) {
+      if (
+        !e.target.closest("#userSearch") &&
+        !e.target.closest("#userDropdown")
+      ) {
+        userDropdown.classList.add("hidden");
+      }
+    });
+
+    userSearch.addEventListener("input", filterDropdownOptions);
+
+    userDropdown.addEventListener("click", function (e) {
+      const option = e.target.closest("[data-user-id]");
+      if (option) {
+        selectedUserId = option.dataset.userId;
+        userSearch.value = option.dataset.username;
+        userDropdown.classList.add("hidden");
+        filterCameras();
+      }
+    });
+  }
+
+  function filterDropdownOptions() {
+    const searchTerm = userSearch.value.toLowerCase();
+    const options = userDropdown.querySelectorAll("[data-user-id]");
+    options.forEach((option) => {
+      const username = option.dataset.username.toLowerCase();
+      option.style.display = username.includes(searchTerm) ? "" : "none";
+    });
+  }
+
+  function filterCameras() {
+    const cameraCards = document.querySelectorAll(".camera-card");
+    let visibleCount = 0;
+
+    cameraCards.forEach((card) => {
+      if (selectedUserId === "all") {
+        card.style.display = "";
+        visibleCount++;
+      } else {
+        const userIds = card.dataset.users ? card.dataset.users.split(",") : [];
+        if (userIds.includes(selectedUserId)) {
+          card.style.display = "";
+          visibleCount++;
+        } else {
+          card.style.display = "none";
+        }
+      }
+    });
+
+    // Update counter
+    const headerTitle = document.querySelector("h3 i + .title-text");
+    if (headerTitle) {
+      headerTitle.textContent = `All Live Streams (${visibleCount} cameras)`;
+    }
+  }
+</script>
+
+{% endblock %}

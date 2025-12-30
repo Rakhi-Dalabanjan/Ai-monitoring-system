@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Request OTP</title>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box; /* ✅ Ensures elements stay within their container */
+      }
+
+      body {
+        height: 100vh;
+        width: 100vw;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: url("{{ url_for('static', filename='images/bg_image.png') }}")
+          center/cover no-repeat;
+        font-family: "Segoe UI", sans-serif;
+      }
+
+      .glass-container {
+        background: rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 40px 32px;
+        width: 360px;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #ffffff;
+        text-align: center;
+      }
+
+      h2 {
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 24px;
+      }
+
+      input[type="email"] {
+        width: 100%;
+        padding: 14px 18px;
+        border-radius: 10px;
+        border: none;
+        background-color: rgba(255, 255, 255, 0.25);
+        color: #fff;
+        font-size: 15px;
+        outline: none;
+        margin-bottom: 22px;
+        box-shadow: inset 0 0 4px rgba(255, 255, 255, 0.2);
+      }
+
+      input::placeholder {
+        color: #eeeeeeaa;
+      }
+
+      button {
+        width: 100%;
+        padding: 14px;
+        border-radius: 10px;
+        border: none;
+        background-color: rgba(0, 188, 212, 0.6);
+        color: white;
+        font-size: 15px;
+        cursor: pointer;
+        transition: background-color 0.3s ease;
+      }
+
+      button:hover {
+        background-color: rgba(0, 188, 212, 0.8);
+      }
+
+      .popup-message {
+        position: fixed;
+        top: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(16px);
+        border-radius: 14px;
+        padding: 14px 24px;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3);
+        color: #fff;
+        font-size: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        z-index: 999;
+        animation: fadeOut 6s forwards;
+      }
+
+      @keyframes fadeOut {
+        0%,
+        90% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0;
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="glass-container">
+      <h2>🔐 Request OTP</h2>
+      <form method="POST">
+        <input
+          type="email"
+          name="email"
+          placeholder="Enter your registered email"
+          required
+        />
+        <button type="submit">Send OTP</button>
+      </form>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %} {% for
+    category, message in messages %} {% if category == 'popup' %}
+    <div class="popup-message">{{ message }}</div>
+    <script>
+      setTimeout(() => {
+        window.location.href = "{{ url_for('auth.verify_otp') }}";
+      }, 2000);
+    </script>
+    {% endif %} {% endfor %} {% endwith %}
+  </body>
+</html>

@@ -1,0 +1,777 @@
+{% extends "base.html" %} {% block title %}Motion Detection Alerts{% endblock %}
+{% block content %}
+<div class="min-h-screen bg-gray-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <a
+            href="{{ url_for('dashboard.client_dashboard') }}"
+            class="inline-flex items-center px-4 py-2 bg-white border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-50 transition-all duration-200 shadow-sm"
+          >
+            <i class="fas fa-arrow-left mr-2"></i>
+            Back to Dashboard
+          </a>
+          <div>
+            <h1 class="text-3xl font-bold text-gray-900">
+              Motion Detection Alerts
+            </h1>
+            <p class="text-gray-600 mt-1">
+              Monitor and manage motion detection events
+            </p>
+          </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex items-center gap-3">
+          <button
+            onclick="refreshAlerts()"
+            class="inline-flex items-center px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-xl transition-all duration-200 shadow-sm"
+          >
+            <i class="fas fa-sync-alt mr-2"></i>
+            Refresh
+          </button>
+          <button
+            onclick="toggleSelectMode()"
+            id="selectModeBtn"
+            class="inline-flex items-center px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-xl transition-all duration-200 shadow-sm"
+          >
+            <i class="fas fa-check-square mr-2"></i>
+            Select Multiple
+          </button>
+          <button
+            onclick="deleteSelectedAlerts()"
+            id="deleteSelectedBtn"
+            class="inline-flex items-center px-4 py-2 bg-red-500 hover:bg-red-600 text-white rounded-xl transition-all duration-200 shadow-sm hidden"
+          >
+            <i class="fas fa-trash mr-2"></i>
+            <span id="selectedCount">Delete Selected (0)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 mb-8">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold text-gray-900 flex items-center">
+          <i class="fas fa-filter mr-2 text-gray-500"></i>
+          Filters
+        </h2>
+        <div class="flex items-center gap-4">
+          <select
+            id="cameraFilter"
+            class="px-4 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          >
+            <option value="">All Cameras</option>
+            {% for cam in cameras %}
+            <option value="{{ cam.id }}">
+              {{ cam.name }} (Camera {{ cam.id }})
+            </option>
+            {% endfor %}
+          </select>
+          <select
+            id="timeFilter"
+            class="px-4 py-2 border border-gray-300 rounded-xl bg-white text-gray-900 focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+          >
+            <option value="today">Today</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+            <option value="all">All Time</option>
+          </select>
+          <button
+            onclick="clearAllMotionData()"
+            class="inline-flex items-center px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl transition-all duration-200 border border-red-200"
+          >
+            <i class="fas fa-trash mr-2"></i>
+            Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">Today's Alerts</p>
+            <p id="todayCount" class="text-3xl font-bold text-gray-900 mt-2">
+              0
+            </p>
+          </div>
+          <div
+            class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center"
+          >
+            <i class="fas fa-calendar-day text-blue-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">This Week</p>
+            <p id="weekCount" class="text-3xl font-bold text-gray-900 mt-2">
+              0
+            </p>
+          </div>
+          <div
+            class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center"
+          >
+            <i class="fas fa-calendar-week text-green-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">Most Active Camera</p>
+            <p
+              id="activeCameraName"
+              class="text-xl font-bold text-gray-900 mt-2"
+            >
+              -
+            </p>
+          </div>
+          <div
+            class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center"
+          >
+            <i class="fas fa-video text-purple-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-200">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">Total Alerts</p>
+            <p id="totalCount" class="text-3xl font-bold text-gray-900 mt-2">
+              0
+            </p>
+          </div>
+          <div
+            class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center"
+          >
+            <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerts List -->
+    <div
+      class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden"
+    >
+      <div class="p-6 border-b border-gray-200 bg-gray-50">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xl font-semibold text-gray-900 flex items-center">
+            <i class="fas fa-list mr-3 text-gray-500"></i>
+            Motion Alerts History
+          </h2>
+          <span
+            id="alertsCount"
+            class="bg-red-100 text-red-800 text-sm font-medium px-3 py-1 rounded-full"
+            >0</span
+          >
+        </div>
+      </div>
+
+      <div id="alertsList">
+        <!-- Loading state -->
+        <div id="loadingState" class="flex items-center justify-center py-12">
+          <div class="text-center">
+            <div
+              class="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"
+            ></div>
+            <p class="text-gray-600">Loading motion alerts...</p>
+          </div>
+        </div>
+
+        <!-- Empty state -->
+        <div id="emptyState" class="text-center py-12 hidden">
+          <div
+            class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4"
+          >
+            <i class="fas fa-search text-gray-400 text-2xl"></i>
+          </div>
+          <h3 class="text-lg font-medium text-gray-900 mb-2">
+            No motion alerts found
+          </h3>
+          <p class="text-gray-600">
+            Motion alerts will appear here when significant movement is detected
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div id="pagination" class="flex justify-center mt-8 hidden">
+      <div
+        class="flex items-center gap-2 bg-white rounded-xl p-2 shadow-sm border border-gray-200"
+      >
+        <button
+          id="prevPage"
+          class="px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+        >
+          <i class="fas fa-chevron-left"></i>
+        </button>
+        <span id="pageInfo" class="px-4 py-2 text-gray-900 font-medium"
+          >Page 1 of 1</span
+        >
+        <button
+          id="nextPage"
+          class="px-3 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+        >
+          <i class="fas fa-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Snapshot Modal -->
+<div
+  id="snapshotModal"
+  class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4"
+>
+  <div
+    class="bg-white rounded-2xl max-w-4xl max-h-[90vh] overflow-hidden shadow-2xl"
+  >
+    <div class="flex items-center justify-between p-6 border-b border-gray-200">
+      <h3 id="modalTitle" class="text-xl font-semibold text-gray-900">
+        Motion Snapshot
+      </h3>
+      <button
+        onclick="closeSnapshotModal()"
+        class="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-xl transition-all"
+      >
+        <i class="fas fa-times text-lg"></i>
+      </button>
+    </div>
+    <div class="p-6">
+      <img
+        id="modalImage"
+        src=""
+        alt="Motion Snapshot"
+        class="max-w-full max-h-[70vh] object-contain mx-auto rounded-xl"
+      />
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentPage = 1;
+  let totalPages = 1;
+  let currentAlerts = [];
+  let selectMode = false;
+  let selectedAlerts = new Set();
+
+  document.addEventListener("DOMContentLoaded", function () {
+    loadMotionAlerts();
+    setupEventListeners();
+  });
+
+  function setupEventListeners() {
+    document
+      .getElementById("cameraFilter")
+      .addEventListener("change", loadMotionAlerts);
+    document
+      .getElementById("timeFilter")
+      .addEventListener("change", loadMotionAlerts);
+
+    document.getElementById("prevPage").addEventListener("click", () => {
+      if (currentPage > 1) {
+        currentPage--;
+        loadMotionAlerts();
+      }
+    });
+
+    document.getElementById("nextPage").addEventListener("click", () => {
+      if (currentPage < totalPages) {
+        currentPage++;
+        loadMotionAlerts();
+      }
+    });
+  }
+
+  function loadMotionAlerts() {
+    console.log("Loading motion alerts...");
+    const cameraId = document.getElementById("cameraFilter").value;
+    const timeFilter = document.getElementById("timeFilter").value;
+
+    showLoadingState();
+
+    const params = new URLSearchParams({
+      page: currentPage,
+      per_page: 20,
+      time_filter: timeFilter,
+    });
+
+    if (cameraId) {
+      params.append("camera_id", cameraId);
+    }
+
+    fetch("/motion_alerts_data?" + params)
+      .then((response) => {
+        console.log("Response status:", response.status);
+        if (!response.ok) {
+          throw new Error("Network response was not ok");
+        }
+        return response.json();
+      })
+      .then((data) => {
+        console.log("Motion alerts data:", data);
+        updateStatistics(data.statistics || {});
+        renderAlerts(data.alerts || []);
+        updatePagination(
+          data.pagination || { current_page: 1, total_pages: 1 }
+        );
+        hideLoadingState();
+      })
+      .catch((error) => {
+        console.error("Error loading motion alerts:", error);
+        showEmptyState();
+        hideLoadingState();
+      });
+  }
+
+  function showLoadingState() {
+    document.getElementById("loadingState").classList.remove("hidden");
+    document.getElementById("emptyState").classList.add("hidden");
+  }
+
+  function hideLoadingState() {
+    document.getElementById("loadingState").classList.add("hidden");
+  }
+
+  function showEmptyState() {
+    document.getElementById("emptyState").classList.remove("hidden");
+  }
+
+  function updateStatistics(stats) {
+    document.getElementById("todayCount").textContent = stats.today || 0;
+    document.getElementById("weekCount").textContent = stats.week || 0;
+    document.getElementById("totalCount").textContent = stats.total || 0;
+    document.getElementById("activeCameraName").textContent =
+      stats.most_active_camera || "-";
+  }
+
+  function renderAlerts(alerts) {
+    const alertsList = document.getElementById("alertsList");
+    const alertsCount = document.getElementById("alertsCount");
+
+    currentAlerts = alerts;
+    alertsCount.textContent = alerts.length;
+
+    if (alerts.length === 0) {
+      showEmptyState();
+      return;
+    }
+
+    const alertsHtml = alerts
+      .map((alert) => {
+        const cameraName = alert.camera_name || "Camera " + alert.camera_id;
+        const snapshotTitle =
+          cameraName + " - " + formatDateTime(alert.timestamp);
+
+        return (
+          '<div class="p-6 hover:bg-gray-50 transition-all duration-200 border-b border-gray-100 last:border-b-0' +
+          (selectMode ? " select-mode" : "") +
+          '" data-alert-id="' +
+          alert.camera_id +
+          "-" +
+          alert.timestamp +
+          '">' +
+          '<div class="flex items-start gap-4">' +
+          (selectMode
+            ? '<div class="flex-shrink-0 mt-1"><input type="checkbox" onchange="toggleAlertSelection(' +
+              alert.camera_id +
+              ", " +
+              alert.timestamp +
+              ')" class="w-4 h-4 text-blue-600 bg-white border-gray-300 rounded focus:ring-blue-500 focus:ring-2"></div>'
+            : "") +
+          '<div class="flex-shrink-0"><div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center"><i class="fas fa-exclamation-triangle text-red-600 text-lg"></i></div></div>' +
+          '<div class="flex-1 min-w-0"><div class="flex items-start justify-between"><div class="flex-1">' +
+          '<h3 class="text-lg font-semibold text-gray-900 mb-1">Motion Detected - ' +
+          cameraName +
+          "</h3>" +
+          '<div class="flex items-center gap-6 text-sm text-gray-600 mb-3 flex-wrap">' +
+          '<span class="inline-flex items-center"><i class="fas fa-clock mr-2 text-gray-400"></i>' +
+          formatDateTime(alert.timestamp) +
+          "</span>" +
+          '<span class="inline-flex items-center"><i class="fas fa-expand-alt mr-2 text-gray-400"></i>' +
+          (alert.motion_areas || 0) +
+          " areas</span>" +
+          '<span class="inline-flex items-center"><i class="fas fa-ruler-combined mr-2 text-gray-400"></i>' +
+          (alert.total_area || 0) +
+          " px²</span>" +
+          '<span class="inline-flex items-center"><i class="fas fa-stopwatch mr-2 text-gray-400"></i>' +
+          (alert.duration || 0).toFixed(1) +
+          "s</span>" +
+          "</div>" +
+          '<div class="text-xs text-gray-500">' +
+          formatTimeAgo(alert.timestamp) +
+          "</div>" +
+          "</div>" +
+          '<div class="flex items-center gap-2 ml-4">' +
+          (alert.snapshot
+            ? "<button onclick=\"viewSnapshot('" +
+              alert.snapshot +
+              "', '" +
+              snapshotTitle +
+              '\')" class="inline-flex items-center px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-600 rounded-lg transition-all duration-200 text-sm font-medium"><i class="fas fa-image mr-2"></i>View</button>'
+            : "") +
+          '<button onclick="viewCameraStream(' +
+          alert.camera_id +
+          ')" class="inline-flex items-center px-3 py-2 bg-green-50 hover:bg-green-100 text-green-600 rounded-lg transition-all duration-200 text-sm font-medium"><i class="fas fa-video mr-2"></i>Live</button>' +
+          (!selectMode
+            ? '<button onclick="deleteMotionAlert(' +
+              alert.camera_id +
+              ", " +
+              alert.timestamp +
+              ')" class="inline-flex items-center px-3 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition-all duration-200 text-sm font-medium"><i class="fas fa-trash mr-2"></i>Delete</button>'
+            : "") +
+          "</div></div></div>" +
+          "</div>" +
+          "</div>"
+        );
+      })
+      .join("");
+
+    alertsList.innerHTML = alertsHtml;
+  }
+
+  function updatePagination(pagination) {
+    currentPage = pagination.current_page;
+    totalPages = pagination.total_pages;
+
+    const pageInfo = document.getElementById("pageInfo");
+    const prevBtn = document.getElementById("prevPage");
+    const nextBtn = document.getElementById("nextPage");
+    const paginationDiv = document.getElementById("pagination");
+
+    if (totalPages > 1) {
+      paginationDiv.classList.remove("hidden");
+      pageInfo.textContent = "Page " + currentPage + " of " + totalPages;
+      prevBtn.disabled = currentPage === 1;
+      nextBtn.disabled = currentPage === totalPages;
+    } else {
+      paginationDiv.classList.add("hidden");
+    }
+  }
+
+  function formatDateTime(timestamp) {
+    const date = new Date(timestamp * 1000);
+    return date.toLocaleString();
+  }
+
+  function formatTimeAgo(timestamp) {
+    const now = Date.now() / 1000;
+    const diff = now - timestamp;
+
+    if (diff < 60) return Math.floor(diff) + " seconds ago";
+    if (diff < 3600) return Math.floor(diff / 60) + " minutes ago";
+    if (diff < 86400) return Math.floor(diff / 3600) + " hours ago";
+    return Math.floor(diff / 86400) + " days ago";
+  }
+
+  function viewSnapshot(filename, title) {
+    const modal = document.getElementById("snapshotModal");
+    const modalTitle = document.getElementById("modalTitle");
+    const modalImage = document.getElementById("modalImage");
+
+    modalTitle.textContent = title;
+    modalImage.src = "/motion_snapshot/" + filename;
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+  }
+
+  function closeSnapshotModal() {
+    const modal = document.getElementById("snapshotModal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+
+  function viewCameraStream(cameraId) {
+    window.location.href =
+      '{{ url_for("dashboard.client_dashboard") }}#camera-' + cameraId;
+  }
+
+  function refreshAlerts() {
+    currentPage = 1;
+    loadMotionAlerts();
+    showNotification("Motion alerts refreshed!", "success");
+  }
+
+  function clearAllMotionData() {
+    if (
+      confirm(
+        "Are you sure you want to clear ALL motion detection data and snapshots? This action cannot be undone."
+      )
+    ) {
+      fetch("/clear_motion_data", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.error) {
+            showNotification(
+              "Error clearing motion data: " + data.error,
+              "error"
+            );
+          } else {
+            showNotification(
+              "Motion data cleared successfully! " +
+                data.total_cameras_cleared +
+                " cameras cleared, " +
+                data.deleted_snapshots +
+                " snapshots deleted.",
+              "success"
+            );
+            refreshAlerts();
+          }
+        })
+        .catch((error) => {
+          console.error("Error clearing motion data:", error);
+          showNotification(
+            "Error clearing motion data. Please try again.",
+            "error"
+          );
+        });
+    }
+  }
+
+  function deleteMotionAlert(cameraId, timestamp) {
+    if (
+      confirm(
+        "Are you sure you want to delete this motion alert? This will also delete the associated snapshot."
+      )
+    ) {
+      const button = event.target.closest("button");
+      const originalText = button.innerHTML;
+      button.innerHTML =
+        '<i class="fas fa-spinner fa-spin mr-2"></i>Deleting...';
+      button.disabled = true;
+
+      fetch("/delete_motion_alert", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          camera_id: cameraId,
+          timestamp: timestamp,
+        }),
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.error) {
+            showNotification(
+              "Error deleting motion alert: " + data.error,
+              "error"
+            );
+            button.innerHTML = originalText;
+            button.disabled = false;
+          } else {
+            showNotification("Motion alert deleted successfully!", "success");
+            refreshAlerts();
+          }
+        })
+        .catch((error) => {
+          console.error("Error deleting motion alert:", error);
+          showNotification(
+            "Error deleting motion alert. Please try again.",
+            "error"
+          );
+          button.innerHTML = originalText;
+          button.disabled = false;
+        });
+    }
+  }
+
+  function toggleSelectMode() {
+    selectMode = !selectMode;
+    selectedAlerts.clear();
+
+    const selectBtn = document.getElementById("selectModeBtn");
+    const deleteBtn = document.getElementById("deleteSelectedBtn");
+
+    if (selectMode) {
+      selectBtn.innerHTML = '<i class="fas fa-times mr-2"></i>Cancel';
+      selectBtn.className =
+        "inline-flex items-center px-4 py-2 bg-gray-500 hover:bg-gray-600 text-white rounded-xl transition-all duration-200 shadow-sm";
+      deleteBtn.classList.remove("hidden");
+    } else {
+      selectBtn.innerHTML =
+        '<i class="fas fa-check-square mr-2"></i>Select Multiple';
+      selectBtn.className =
+        "inline-flex items-center px-4 py-2 bg-purple-500 hover:bg-purple-600 text-white rounded-xl transition-all duration-200 shadow-sm";
+      deleteBtn.classList.add("hidden");
+    }
+
+    updateSelectedCount();
+    renderAlerts(currentAlerts);
+  }
+
+  function toggleAlertSelection(cameraId, timestamp) {
+    const alertId = cameraId + "-" + timestamp;
+
+    if (selectedAlerts.has(alertId)) {
+      selectedAlerts.delete(alertId);
+    } else {
+      selectedAlerts.add(alertId);
+    }
+
+    updateSelectedCount();
+  }
+
+  function updateSelectedCount() {
+    const countElement = document.getElementById("selectedCount");
+    const count = selectedAlerts.size;
+    countElement.textContent = "Delete Selected (" + count + ")";
+
+    const deleteBtn = document.getElementById("deleteSelectedBtn");
+    deleteBtn.disabled = count === 0;
+  }
+
+  function deleteSelectedAlerts() {
+    const count = selectedAlerts.size;
+    if (count === 0) return;
+
+    if (
+      confirm(
+        "Are you sure you want to delete " +
+          count +
+          " selected motion alert" +
+          (count > 1 ? "s" : "") +
+          "? This will also delete associated snapshots."
+      )
+    ) {
+      const deletePromises = [];
+      const deleteBtn = document.getElementById("deleteSelectedBtn");
+      const originalText = deleteBtn.innerHTML;
+      deleteBtn.innerHTML =
+        '<i class="fas fa-spinner fa-spin mr-2"></i>Deleting...';
+      deleteBtn.disabled = true;
+
+      selectedAlerts.forEach((alertId) => {
+        const parts = alertId.split("-");
+        const cameraId = parseInt(parts[0]);
+        const timestamp = parseFloat(parts[1]);
+        deletePromises.push(
+          fetch("/delete_motion_alert", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              camera_id: cameraId,
+              timestamp: timestamp,
+            }),
+          }).then((response) => response.json())
+        );
+      });
+
+      Promise.all(deletePromises)
+        .then((results) => {
+          const errors = results.filter((result) => result.error);
+          const successes = results.filter((result) => !result.error);
+
+          if (errors.length > 0) {
+            showNotification(
+              "Some alerts could not be deleted: " +
+                errors.map((e) => e.error).join(", "),
+              "error"
+            );
+          }
+
+          if (successes.length > 0) {
+            showNotification(
+              successes.length +
+                " motion alert" +
+                (successes.length > 1 ? "s" : "") +
+                " deleted successfully!",
+              "success"
+            );
+          }
+
+          selectMode = false;
+          selectedAlerts.clear();
+          toggleSelectMode();
+          refreshAlerts();
+        })
+        .catch((error) => {
+          console.error("Error deleting selected alerts:", error);
+          showNotification(
+            "Error deleting selected alerts. Please try again.",
+            "error"
+          );
+          deleteBtn.innerHTML = originalText;
+          deleteBtn.disabled = false;
+        });
+    }
+  }
+
+  function showNotification(message, type) {
+    type = type || "info";
+    const notification = document.createElement("div");
+    const bgColor =
+      type === "success"
+        ? "bg-green-500"
+        : type === "error"
+        ? "bg-red-500"
+        : "bg-blue-500";
+
+    notification.className =
+      "fixed top-4 right-4 z-50 " +
+      bgColor +
+      " text-white p-4 rounded-xl shadow-lg transform transition-all duration-300 translate-x-full max-w-sm";
+
+    notification.innerHTML =
+      '<div class="flex items-start gap-3">' +
+      '<i class="fas fa-' +
+      (type === "success"
+        ? "check"
+        : type === "error"
+        ? "exclamation"
+        : "info") +
+      '-circle text-white text-lg mt-1"></i>' +
+      '<div class="flex-1"><p class="font-medium text-sm">' +
+      message +
+      "</p></div>" +
+      '<button onclick="this.parentElement.parentElement.remove()" class="text-white/70 hover:text-white"><i class="fas fa-times"></i></button>' +
+      "</div>";
+
+    document.body.appendChild(notification);
+
+    setTimeout(function () {
+      notification.classList.remove("translate-x-full");
+    }, 100);
+    setTimeout(function () {
+      if (notification.parentElement) {
+        notification.classList.add("translate-x-full");
+        setTimeout(function () {
+          if (notification.parentElement) {
+            document.body.removeChild(notification);
+          }
+        }, 300);
+      }
+    }, 4000);
+  }
+
+  // Close modal when clicking outside
+  document
+    .getElementById("snapshotModal")
+    .addEventListener("click", function (e) {
+      if (e.target === this) {
+        closeSnapshotModal();
+      }
+    });
+</script>
+{% endblock content %}

@@ -1,0 +1,318 @@
+{% extends 'base.html' %} {% block title %}Add Section{% endblock %} {% block
+content %}
+<div class="max-w-4xl mx-auto">
+  <!-- Page Header -->
+  <div class="flex items-center justify-between mb-8">
+    <div class="flex items-center gap-4">
+      <div
+        class="w-12 h-12 bg-gradient-to-br from-green-500 to-emerald-600 rounded-xl flex items-center justify-center"
+      >
+        <i class="fas fa-plus text-white text-xl"></i>
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900 dark:text-white">
+          Add New Section
+        </h1>
+        <p class="text-gray-600 dark:text-gray-400 mt-1">
+          Create a new monitoring section and assign cameras
+        </p>
+      </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <nav
+      class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"
+    >
+      <a
+        href="{{ url_for('dashboard.admin_dashboard') }}"
+        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+      >
+        <i class="fas fa-home"></i>
+        Dashboard
+      </a>
+      <i class="fas fa-chevron-right text-xs"></i>
+      <a
+        href="{{ url_for('dashboard.view_sections') }}"
+        class="hover:text-blue-600 dark:hover:text-blue-400 transition-colors"
+        >Sections</a
+      >
+      <i class="fas fa-chevron-right text-xs"></i>
+      <span class="text-gray-900 dark:text-white">Add Section</span>
+    </nav>
+  </div>
+
+  <!-- Main Form Card -->
+  <div class="dashboard-card p-8">
+    <form
+      method="POST"
+      class="space-y-8"
+      x-data="{ 
+      sectionName: '', 
+      selectedCameras: [],
+      showCameraDropdown: false 
+    }"
+    >
+      <!-- Section Name Input with Floating Label -->
+      <div class="relative">
+        <div class="relative">
+          <input
+            type="text"
+            name="name"
+            id="section_name"
+            x-model="sectionName"
+            required
+            class="floating-input peer w-full px-4 pt-6 pb-3 border-2 border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+            placeholder="Section Name"
+          />
+          <label
+            for="section_name"
+            class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+            :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': sectionName }"
+          >
+            <i class="fas fa-layer-group mr-2"></i>
+            Section Name
+          </label>
+        </div>
+        <div
+          class="flex items-center gap-2 mt-2 text-sm text-gray-500 dark:text-gray-400"
+        >
+          <i class="fas fa-info-circle"></i>
+          <span>Choose a descriptive name for this monitoring section</span>
+        </div>
+      </div>
+
+      <!-- Camera Selection with Advanced Multi-Select -->
+      <div class="relative">
+        <label
+          class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-4"
+        >
+          <i class="fas fa-video mr-2 text-blue-500"></i>
+          Assign Cameras to Section
+        </label>
+
+        <!-- Custom Multi-Select Dropdown -->
+        <div class="relative">
+          <button
+            type="button"
+            @click="showCameraDropdown = !showCameraDropdown"
+            class="w-full px-4 py-4 border-2 border-gray-200 dark:border-gray-700 rounded-xl bg-white dark:bg-gray-800 text-left focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300"
+          >
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <i class="fas fa-camera text-gray-400"></i>
+                <span
+                  class="text-gray-900 dark:text-white"
+                  x-text="selectedCameras.length === 0 ? 'Select cameras for this section' : `${selectedCameras.length} camera(s) selected`"
+                ></span>
+              </div>
+              <i
+                class="fas fa-chevron-down transition-transform duration-200"
+                :class="{ 'rotate-180': showCameraDropdown }"
+              ></i>
+            </div>
+          </button>
+
+          <!-- Dropdown Content -->
+          <div
+            x-show="showCameraDropdown"
+            @click.away="showCameraDropdown = false"
+            x-transition:enter="transition ease-out duration-200"
+            x-transition:enter-start="opacity-0 scale-95"
+            x-transition:enter-end="opacity-100 scale-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 scale-100"
+            x-transition:leave-end="opacity-0 scale-95"
+            class="absolute z-50 w-full mt-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-2xl max-h-64 overflow-y-auto"
+            style="display: none"
+          >
+            {% if cameras %} {% for cam in cameras %}
+            <label
+              class="flex items-center gap-3 px-4 py-3 cursor-pointer transition-colors camera-option"
+            >
+              <input
+                type="checkbox"
+                name="camera_ids"
+                value="{{ cam.id }}"
+                x-model="selectedCameras"
+                class="w-4 h-4 text-blue-600 border-gray-300 dark:border-gray-600 rounded focus:ring-blue-500 dark:focus:ring-blue-400 bg-white dark:bg-gray-800"
+              />
+              <div class="flex items-center gap-3 flex-1">
+                <div
+                  class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center"
+                >
+                  <i class="fas fa-video text-white text-xs"></i>
+                </div>
+                <div>
+                  <div class="font-medium text-gray-900 dark:text-white">
+                    {{ cam.name }}
+                  </div>
+                  <div class="text-sm text-gray-500 dark:text-gray-400">
+                    Camera ID: {{ cam.id }}
+                  </div>
+                </div>
+              </div>
+            </label>
+            {% endfor %} {% else %}
+            <div class="px-4 py-8 text-center">
+              <i class="fas fa-video-slash text-gray-400 text-2xl mb-2"></i>
+              <p class="text-gray-500 dark:text-gray-400">
+                No cameras available
+              </p>
+              <a
+                href="{{ url_for('dashboard.add_camera') }}"
+                class="text-blue-600 dark:text-blue-400 text-sm hover:underline"
+              >
+                Add a camera first
+              </a>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Selected Cameras Preview -->
+        <div
+          x-show="selectedCameras.length > 0"
+          class="mt-4 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800"
+        >
+          <div class="flex items-center gap-2 mb-2">
+            <i class="fas fa-check-circle text-blue-600 dark:text-blue-400"></i>
+            <span
+              class="text-sm font-medium text-blue-900 dark:text-blue-100"
+              x-text="`${selectedCameras.length} camera(s) selected`"
+            ></span>
+          </div>
+          <div class="text-xs text-blue-700 dark:text-blue-300">
+            Cameras will be assigned to this section for monitoring
+          </div>
+        </div>
+
+        <div
+          class="flex items-center gap-2 mt-2 text-sm text-gray-500 dark:text-gray-400"
+        >
+          <i class="fas fa-lightbulb"></i>
+          <span
+            >Select multiple cameras to monitor different angles of this
+            section</span
+          >
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div
+        class="flex items-center gap-4 pt-6 border-t border-gray-200 dark:border-gray-700"
+      >
+        <button
+          type="submit"
+          class="btn-primary flex-1 sm:flex-none"
+          :disabled="!sectionName || selectedCameras.length === 0"
+        >
+          <i class="fas fa-plus"></i>
+          Create Section
+        </button>
+
+        <a
+          href="{{ url_for('dashboard.view_sections') }}"
+          class="btn-secondary flex-1 sm:flex-none"
+        >
+          <i class="fas fa-arrow-left"></i>
+          Back to Sections
+        </a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Flash Messages -->
+  {% if get_flashed_messages() %}
+  <div class="mt-6 space-y-3">
+    {% for msg in get_flashed_messages() %}
+    <div
+      class="bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 text-green-800 dark:text-green-200 px-6 py-4 rounded-xl flex items-center gap-3 shadow-sm"
+    >
+      <i class="fas fa-check-circle text-green-600 dark:text-green-400"></i>
+      <span class="font-medium">{{ msg }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <!-- Help Card -->
+  <div class="mt-8 dashboard-card p-6">
+    <h3
+      class="text-lg font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2"
+    >
+      <i class="fas fa-question-circle text-blue-500"></i>
+      Need Help?
+    </h3>
+    <div
+      class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-gray-600 dark:text-gray-400"
+    >
+      <div class="flex items-start gap-3">
+        <i class="fas fa-lightbulb text-yellow-500 mt-0.5"></i>
+        <div>
+          <strong class="text-gray-900 dark:text-white">Section Names:</strong>
+          Use descriptive names like "Main Entrance", "Parking Area", or
+          "Warehouse Zone"
+        </div>
+      </div>
+      <div class="flex items-start gap-3">
+        <i class="fas fa-camera text-blue-500 mt-0.5"></i>
+        <div>
+          <strong class="text-gray-900 dark:text-white"
+            >Camera Assignment:</strong
+          >
+          You can assign multiple cameras to cover different angles of the same
+          area
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Custom Styles for Floating Labels -->
+<style>
+  .floating-input:focus + .floating-label,
+  .floating-input:not(:placeholder-shown) + .floating-label {
+    transform: translateY(-1rem) scale(0.875);
+    color: var(--accent-blue);
+  }
+
+  .floating-label {
+    transition: all 0.3s ease;
+    transform-origin: left top;
+  }
+
+  /* Enhanced button disabled state */
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  /* Custom scrollbar for dropdown */
+  .max-h-64::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .max-h-64::-webkit-scrollbar-track {
+    background: var(--bg-light);
+  }
+
+  .max-h-64::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+  }
+
+  .max-h-64::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-blue);
+  }
+
+  /* Custom hover style for camera options to override conflicting styles */
+  .camera-option:hover {
+    background-color: #ebf8ff; /* Tailwind's blue-50 */
+  }
+
+  .dark .camera-option:hover {
+    background-color: #2d3748; /* Tailwind's gray-700 */
+  }
+</style>
+{% endblock %}

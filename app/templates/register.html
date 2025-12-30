@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register - Land Surveillance</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+
+    <style>
+      :root {
+        --bg-dark: #0f172a;
+        --bg-light: #f8fafc;
+        --card-dark: #1e293b;
+        --card-light: #ffffff;
+        --accent-blue: #3b82f6;
+        --text-dark: #1f2937;
+        --text-light: #f1f5f9;
+        --border-color: #334155;
+      }
+
+      .floating-input:focus + .floating-label,
+      .floating-input:not(:placeholder-shown) + .floating-label {
+        transform: translateY(-1.5rem) scale(0.875);
+        color: var(--accent-blue);
+      }
+
+      .floating-label {
+        transition: all 0.3s ease;
+        transform-origin: left top;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+        color: white;
+        padding: 0.75rem 1.5rem;
+        border-radius: 0.75rem;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(59, 130, 246, 0.4);
+      }
+
+      .btn-primary:active {
+        transform: translateY(0);
+      }
+
+      .auth-card {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      }
+
+      .light .auth-card {
+        background: rgba(255, 255, 255, 0.95);
+        border: 1px solid rgba(0, 0, 0, 0.1);
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+      }
+
+      .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+
+      .light .gradient-bg {
+        background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+      }
+    </style>
+  </head>
+
+  <body
+    class="gradient-bg min-h-screen flex items-center justify-center p-4"
+    x-data="{ 
+      theme: localStorage.getItem('theme') || 'dark',
+      showPassword: false,
+      username: '',
+      email: '',
+      password: '',
+      passwordStrength: 0,
+      isLoading: false
+    }"
+    x-init="
+      setTheme(theme);
+      $watch('theme', value => {
+        setTheme(value);
+        localStorage.setItem('theme', value);
+      });
+      $watch('password', value => {
+        passwordStrength = value.length > 8 ? (value.match(/[A-Z]/) && value.match(/[0-9]/) && value.match(/[^A-Za-z0-9]/) ? 3 : 2) : (value.length > 4 ? 1 : 0);
+      });
+    "
+  >
+    <!-- Main Registration Container -->
+    <div class="w-full max-w-md">
+      <!-- Header Section -->
+      <div class="text-center mb-8">
+        <div
+          class="inline-flex items-center justify-center w-20 h-20 bg-white/20 dark:bg-gray-800/50 rounded-2xl backdrop-blur-sm mb-6 shadow-2xl"
+        >
+          <i
+            class="fas fa-user-plus text-white dark:text-gray-200 text-3xl"
+          ></i>
+        </div>
+        <h1 class="text-4xl font-bold text-white dark:text-gray-100 mb-2">
+          Create Account
+        </h1>
+        <p class="text-white/80 dark:text-gray-300">
+          Join our surveillance monitoring system
+        </p>
+      </div>
+
+      <!-- Registration Card -->
+      <div class="auth-card rounded-2xl p-8 shadow-2xl">
+        <!-- Theme Toggle -->
+        <div class="flex justify-end mb-6">
+          <button
+            @click="theme = theme === 'dark' ? 'light' : 'dark'"
+            class="relative w-12 h-6 rounded-full bg-gray-300 dark:bg-gray-600 transition-all duration-300"
+          >
+            <span
+              class="absolute top-0.5 w-5 h-5 rounded-full bg-white shadow-md transition-all duration-300 flex items-center justify-center"
+              :class="{ 'left-0.5': theme === 'dark', 'left-6': theme === 'light' }"
+            >
+              <i
+                class="fas fa-sun text-yellow-500 text-xs"
+                x-show="theme === 'light'"
+              ></i>
+              <i
+                class="fas fa-moon text-blue-400 text-xs"
+                x-show="theme === 'dark'"
+              ></i>
+            </span>
+          </button>
+        </div>
+
+        <!-- Flash Message -->
+        {% with messages = get_flashed_messages() %} {% if messages %}
+        <div
+          class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 text-red-800 dark:text-red-200 px-4 py-3 rounded-xl mb-6 flex items-center gap-3"
+        >
+          <i
+            class="fas fa-exclamation-circle text-red-600 dark:text-red-400"
+          ></i>
+          <div>
+            {% for message in messages %}
+            <p class="text-sm font-medium">{{ message }}</p>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %} {% endwith %}
+
+        <!-- Registration Form -->
+        <form method="POST" class="space-y-6" @submit="isLoading = true">
+          <!-- Username Input with Floating Label -->
+          <div class="relative">
+            <input
+              type="text"
+              id="username"
+              name="username"
+              x-model="username"
+              required
+              class="floating-input peer w-full px-4 pt-6 pb-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+              placeholder="Username"
+            />
+            <label
+              for="username"
+              class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+              :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': username }"
+            >
+              <i class="fas fa-user mr-2"></i>
+              Username
+            </label>
+          </div>
+
+          <!-- Email Input with Floating Label -->
+          <div class="relative">
+            <input
+              type="email"
+              id="email"
+              name="email"
+              x-model="email"
+              required
+              class="floating-input peer w-full px-4 pt-6 pb-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+              placeholder="Email Address"
+            />
+            <label
+              for="email"
+              class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+              :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': email }"
+            >
+              <i class="fas fa-envelope mr-2"></i>
+              Email Address
+            </label>
+          </div>
+
+          <!-- Password Input with Floating Label and Strength Meter -->
+          <div class="relative">
+            <input
+              :type="showPassword ? 'text' : 'password'"
+              id="password"
+              name="password"
+              x-model="password"
+              required
+              class="floating-input peer w-full px-4 pt-6 pb-3 pr-12 border-2 border-gray-200 dark:border-gray-600 rounded-xl bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-blue-500 dark:focus:border-blue-400 focus:outline-none transition-all duration-300 placeholder-transparent"
+              placeholder="Password"
+            />
+            <label
+              for="password"
+              class="floating-label absolute left-4 top-4 text-gray-500 dark:text-gray-400 text-sm transition-all duration-300 pointer-events-none peer-placeholder-shown:top-4 peer-placeholder-shown:text-base peer-focus:top-2 peer-focus:text-sm peer-focus:text-blue-500 dark:peer-focus:text-blue-400"
+              :class="{ 'top-2 text-sm text-blue-500 dark:text-blue-400': password }"
+            >
+              <i class="fas fa-lock mr-2"></i>
+              Password
+            </label>
+            <button
+              type="button"
+              @click="showPassword = !showPassword"
+              class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+            >
+              <i :class="showPassword ? 'fas fa-eye-slash' : 'fas fa-eye'"></i>
+            </button>
+
+            <!-- Password Strength Indicator -->
+            <div x-show="password" class="mt-3" x-transition>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="text-sm text-gray-600 dark:text-gray-400"
+                  >Password Strength:</span
+                >
+                <div class="flex gap-1">
+                  <div
+                    class="w-8 h-2 rounded-full"
+                    :class="passwordStrength >= 1 ? 'bg-red-500' : 'bg-gray-200 dark:bg-gray-700'"
+                  ></div>
+                  <div
+                    class="w-8 h-2 rounded-full"
+                    :class="passwordStrength >= 2 ? 'bg-yellow-500' : 'bg-gray-200 dark:bg-gray-700'"
+                  ></div>
+                  <div
+                    class="w-8 h-2 rounded-full"
+                    :class="passwordStrength >= 3 ? 'bg-green-500' : 'bg-gray-200 dark:bg-gray-700'"
+                  ></div>
+                </div>
+                <span
+                  class="text-sm font-medium"
+                  :class="{
+                  'text-red-600 dark:text-red-400': passwordStrength === 1,
+                  'text-yellow-600 dark:text-yellow-400': passwordStrength === 2,
+                  'text-green-600 dark:text-green-400': passwordStrength === 3
+                }"
+                  x-text="passwordStrength === 1 ? 'Weak' : passwordStrength === 2 ? 'Good' : passwordStrength === 3 ? 'Strong' : ''"
+                ></span>
+              </div>
+              <div class="text-xs text-gray-500 dark:text-gray-400">
+                Use 8+ characters with uppercase, numbers, and special
+                characters
+              </div>
+            </div>
+          </div>
+
+          <!-- Terms and Conditions -->
+          <div
+            class="flex items-start gap-3 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl border border-blue-200 dark:border-blue-800"
+          >
+            <i
+              class="fas fa-info-circle text-blue-600 dark:text-blue-400 mt-0.5"
+            ></i>
+            <div class="text-sm text-blue-800 dark:text-blue-200">
+              <p class="font-medium mb-1">Account Registration Notice</p>
+              <p>
+                By creating an account, you agree to follow our security
+                policies and will be granted access to assigned surveillance
+                sections only.
+              </p>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            type="submit"
+            class="btn-primary w-full"
+            :disabled="isLoading || !username || !email || !password || passwordStrength < 2"
+            :class="{ 'opacity-50 cursor-not-allowed': isLoading || !username || !email || !password || passwordStrength < 2 }"
+          >
+            <i class="fas fa-user-plus" x-show="!isLoading"></i>
+            <i class="fas fa-spinner animate-spin" x-show="isLoading"></i>
+            <span
+              x-text="isLoading ? 'Creating Account...' : 'Create Account'"
+            ></span>
+          </button>
+        </form>
+
+        <!-- Divider -->
+        <div class="my-8 flex items-center">
+          <div
+            class="flex-1 border-t border-gray-200 dark:border-gray-600"
+          ></div>
+          <span
+            class="px-4 text-sm text-gray-500 dark:text-gray-400 bg-white dark:bg-gray-800"
+            >or</span
+          >
+          <div
+            class="flex-1 border-t border-gray-200 dark:border-gray-600"
+          ></div>
+        </div>
+
+        <!-- Login Link -->
+        <div class="text-center">
+          <p class="text-gray-600 dark:text-gray-400 text-sm mb-4">
+            Already have an account?
+          </p>
+          <a
+            href="{{ url_for('auth.login') }}"
+            class="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 rounded-xl hover:bg-gray-200 dark:hover:bg-gray-600 transition-all duration-300 font-medium"
+          >
+            <i class="fas fa-sign-in-alt"></i>
+            Sign In Instead
+          </a>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="text-center mt-8 text-white/60 dark:text-gray-400 text-sm">
+        <p>&copy; 2025 Land Monitoring System. Secure surveillance solution.</p>
+      </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+      function setTheme(theme) {
+        document.documentElement.classList.toggle("light", theme === "light");
+        document.documentElement.classList.toggle("dark", theme === "dark");
+      }
+
+      // Initialize theme on page load
+      document.addEventListener("DOMContentLoaded", function () {
+        const savedTheme = localStorage.getItem("theme") || "dark";
+        setTheme(savedTheme);
+      });
+    </script>
+  </body>
+</html>
